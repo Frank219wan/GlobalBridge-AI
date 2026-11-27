@@ -1,0 +1,13 @@
+{
+  "name": "@globalbridge/inquiry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "probe": "node probe.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  }
+}
