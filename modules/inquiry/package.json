@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "probe": "node probe.mjs"
+    "probe": "node probe.mjs",
+    "demo": "node demo/build.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1"
