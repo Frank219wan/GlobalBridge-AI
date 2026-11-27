@@ -1,0 +1,146 @@
+[
+  {
+    "id": "C-01",
+    "inquiryText": "Wir benötigen smarte Temperatursensoren. Die Bestellmenge beträgt 1.000 Stück. Die Messgenauigkeit muss ±0,5 °C betragen. Bitte liefern Sie nach Hamburg, Deutschland. Die Lieferung muss bis zum 15. März 2027 erfolgen. Wir bieten 30 % Anzahlung und 70 % vor Versand an.",
+    "expected": {
+      "fields": {
+        "product": {
+          "value": "smarte Temperatursensoren",
+          "status": "extracted",
+          "evidenceText": "Wir benötigen smarte Temperatursensoren."
+        },
+        "quantity": {
+          "value": 1000,
+          "status": "extracted",
+          "evidenceText": "Die Bestellmenge beträgt 1.000 Stück.",
+          "unit": "Stück"
+        },
+        "specification": {
+          "value": "±0,5 °C",
+          "status": "extracted",
+          "evidenceText": "Die Messgenauigkeit muss ±0,5 °C betragen."
+        },
+        "destination": {
+          "value": "Hamburg, Deutschland",
+          "status": "extracted",
+          "evidenceText": "Bitte liefern Sie nach Hamburg, Deutschland."
+        },
+        "deliveryDate": {
+          "value": "2027-03-15",
+          "status": "extracted",
+          "evidenceText": "Die Lieferung muss bis zum 15. März 2027 erfolgen."
+        },
+        "paymentTerms": {
+          "value": "30 % Anzahlung und 70 % vor Versand",
+          "status": "extracted",
+          "evidenceText": "Wir bieten 30 % Anzahlung und 70 % vor Versand an."
+        }
+      },
+      "risks": [],
+      "missingFields": [],
+      "followUpItems": []
+    }
+  },
+  {
+    "id": "C-02",
+    "inquiryText": "We need smart temperature sensors with ±0.5°C accuracy. Please ship to Berlin, Germany. We would like delivery around March.",
+    "expected": {
+      "fields": {
+        "product": {
+          "value": "smart temperature sensors",
+          "status": "extracted",
+          "evidenceText": "We need smart temperature sensors with ±0.5°C accuracy."
+        },
+        "quantity": {
+          "value": null,
+          "status": "missing",
+          "evidenceText": null,
+          "unit": null
+        },
+        "specification": {
+          "value": "±0.5°C accuracy",
+          "status": "extracted",
+          "evidenceText": "We need smart temperature sensors with ±0.5°C accuracy."
+        },
+        "destination": {
+          "value": "Berlin, Germany",
+          "status": "extracted",
+          "evidenceText": "Please ship to Berlin, Germany."
+        },
+        "deliveryDate": {
+          "value": "around March",
+          "status": "needs_review",
+          "evidenceText": "We would like delivery around March."
+        },
+        "paymentTerms": {
+          "value": null,
+          "status": "missing",
+          "evidenceText": null
+        }
+      },
+      "risks": [
+        "Delivery month and year require confirmation."
+      ],
+      "missingFields": [
+        "quantity",
+        "paymentTerms"
+      ],
+      "followUpItems": [
+        "How many sensors do you need, and in what unit?",
+        "What delivery date should we plan for?",
+        "What payment terms would you prefer?"
+      ]
+    }
+  },
+  {
+    "id": "C-03",
+    "inquiryText": "Please quote for smart temperature sensors. The purchase request lists 800 units. Our order summary lists 1,200 units. Please ship to Munich, Germany.",
+    "expected": {
+      "fields": {
+        "product": {
+          "value": "smart temperature sensors",
+          "status": "extracted",
+          "evidenceText": "Please quote for smart temperature sensors."
+        },
+        "quantity": {
+          "value": null,
+          "status": "needs_review",
+          "evidenceText": "The purchase request lists 800 units. Our order summary lists 1,200 units.",
+          "unit": "units"
+        },
+        "specification": {
+          "value": null,
+          "status": "missing",
+          "evidenceText": null
+        },
+        "destination": {
+          "value": "Munich, Germany",
+          "status": "extracted",
+          "evidenceText": "Please ship to Munich, Germany."
+        },
+        "deliveryDate": {
+          "value": null,
+          "status": "missing",
+          "evidenceText": null
+        },
+        "paymentTerms": {
+          "value": null,
+          "status": "missing",
+          "evidenceText": null
+        }
+      },
+      "risks": [
+        "The two stated quantities differ."
+      ],
+      "missingFields": [
+        "specification",
+        "deliveryDate",
+        "paymentTerms"
+      ],
+      "followUpItems": [
+        "Should we quote for 800 or 1,200 units?",
+        "Which specifications, delivery date and payment terms do you require?"
+      ]
+    }
+  }
+]
