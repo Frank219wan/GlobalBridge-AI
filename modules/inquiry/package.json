@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "records": "node demo/build.mjs && node records/server.mjs",
     "probe": "node probe.mjs",
     "demo": "node demo/build.mjs"
   },

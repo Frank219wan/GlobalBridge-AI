@@ -64,12 +64,13 @@ function fieldRow(key, field) {
     qtyLabel.append(box); unitLabel.append(unit); group.append(qtyLabel, unitLabel); row.append(group);
   } else row.append(box);
   const evidence = field.evidenceText ? '原文依据  ·  ' + field.evidenceText
-    : manual ? '请根据客户正文或后续沟通填写。' : '原文未提供此项，可补充或留待追问。';
+    : savedRecord ? '此记录仅保留已核实字段。' : manual ? '请根据客户正文或后续沟通填写。' : '原文未提供此项，可补充或留待追问。';
   row.append(element('p', evidence, 'evidence'));
   if (field.status === 'needs_review' && field.value !== null) {
     const confirm = element('label', undefined, 'check');
     accept = document.createElement('input');
     accept.type = 'checkbox';
+    accept.checked = Boolean(savedRecord && field.resolution !== 'unresolved');
     confirm.append(accept, ' 已核实原文中的待确认值');
     row.append(confirm);
   }
@@ -120,6 +121,8 @@ $('manual').onclick = () => {
 };
 $('restart').onclick = () => {
   if ((dirty || handoff) && !window.confirm('重新录入会清除本次修订和交接预览，保留原文。继续吗？')) return;
+  if (savedRecord) { location.assign('/inquiries/new'); return; }
+  submitKey = crypto.randomUUID();
   analysis = handoff = undefined;
   dirty = false;
   controls.clear();
@@ -151,21 +154,37 @@ function currentFields() {
       value = Number(value);
     }
     const changed = value !== initial.value || (key === 'quantity' && unitValue !== initial.unit);
-    const resolved = value !== null && (initial.status === 'extracted' || changed || accept?.checked);
+    const resolved = value !== null && (changed || (accept ? accept.checked : initial.status === 'extracted' || initial.resolution === 'edited' || initial.resolution === 'accepted'));
     if (!resolved) { value = null; unitValue = null; }
-    fields[key] = { value, status: initial.status, resolution: resolved ? (changed ? 'edited' : 'accepted') : 'unresolved',
+    fields[key] = { value, status: initial.status, resolution: resolved ? (changed ? 'edited' : initial.resolution === 'edited' ? 'edited' : 'accepted') : 'unresolved',
       evidenceText: null, ...(key === 'quantity' ? { unit: unitValue } : {}) };
   }
   return fields;
 }
-$('review').onsubmit = event => {
+$('review').onsubmit = async event => {
   event.preventDefault();
   let fields;
   try { fields = currentFields(); }
   catch (error) { $('validation').textContent = error.message; return; }
   const snapshot = JSON.stringify(fields);
+  if (durable) {
+    const layout = document.querySelector('.layout');
+    if (layout.inert) return;
+    layout.inert = true;
+    try {
+      const record = await saveReviewed(fields);
+      handoff = {id:record.id,version:record.version,snapshot};
+      renderTransfer(record.fields,record.version);
+      $('message').textContent='已保存，可从询盘列表重新打开。';
+    } catch (error) { $('validation').textContent=error.message; }
+    finally { layout.inert=false; }
+    return;
+  }
   const version = handoff ? handoff.version + Number(handoff.snapshot !== snapshot) : 1;
   handoff = { id: handoff?.id ?? crypto.randomUUID(), version, snapshot };
+  renderTransfer(fields,version);
+};
+function renderTransfer(fields,version) {
   const transfer = { inquiryId: handoff.id, version, customerId: data.customerId, productId: data.productId,
     quantity: fields.quantity.value, unit: fields.quantity.unit };
   $('payload').textContent = JSON.stringify(transfer, null, 2);
@@ -177,5 +196,5 @@ $('review').onsubmit = event => {
   $('confirm').disabled = true;
   $('validation').textContent = '';
   $('handoff').focus();
-};
+}
 choose();

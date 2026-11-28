@@ -4,8 +4,8 @@
 <body>
 <header><div class="wrap bar"><span class="brand"><span class="mark" aria-hidden="true">G</span>GlobalBridge <b>AI</b></span><span class="mode">本地演示 · 样例模式</span></div></header>
 <main class="wrap">
-<h1>询盘核实工作台</h1><p class="intro">从客户原文核对采购条件，将确认后的数量交给报价模块。</p>
-<div class="layout">
+<nav id="navRecords" hidden><a href="/inquiries">询盘列表</a>　<a href="/inquiries/new">新建询盘</a></nav><h1>询盘核实工作台</h1><p class="intro">从客户原文核对采购条件，将确认后的数量交给报价模块。</p>
+<section id="recordsList" class="panel" hidden><div id="rows"></div><p id="listError" role="alert"></p><button id="more" hidden>加载更多</button></section><div class="layout">
 <section class="panel source"><h2>询盘原文</h2><p class="muted">选择样例，或粘贴已脱敏的询盘正文。</p>
 <label for="sample">演示样例</label><select id="sample"><option value="C-01">德文 · 完整采购需求</option><option value="C-02">英文 · 缺失采购条件</option><option value="C-03">英文 · 数量冲突</option><option value="custom">自定义正文</option></select>
 <div class="line-label"><label for="source">客户正文</label><small id="count"></small></div>
