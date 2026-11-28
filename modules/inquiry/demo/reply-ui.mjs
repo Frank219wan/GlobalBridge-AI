@@ -26,7 +26,10 @@ $('generateReply').onclick = async () => {
     $('draft').hidden = $('copyReply').disabled = false;
     $('followUps').replaceChildren(...(reply.followUpItems.length ? reply.followUpItems : ['暂无待追问事项']).map(item=>element('li',item)));
     $('replyStatus').textContent = (reply.mode === 'template' ? '本地模板' : '模型辅助编排')+' · '+reply.language.toUpperCase()+' · 询盘 v'+reply.version;
-  } catch(error) { $('replyStatus').textContent = error.message; }
+  } catch(error) {
+    if (error.status === 409 || error.status === 404) $('copyReply').disabled = true;
+    $('replyStatus').textContent = error.message;
+  }
   finally {
     $('generateReply').disabled = $('replyLang').disabled = false;
     $('replySubject').readOnly = $('replyText').readOnly = false;

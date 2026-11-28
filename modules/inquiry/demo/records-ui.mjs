@@ -3,9 +3,17 @@ const durable = document.documentElement.dataset.records === 'local';
 let submitKey = crypto.randomUUID();
 let savedRecord = null;
 async function api(path, options) {
-  const response = await fetch(path,options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.message || '无法访问询盘记录。');
+  let response, body;
+  try { response = await fetch(path,options); }
+  catch { throw new Error('网络连接中断，输入已保留，请重试。'); }
+  try { body = await response.json(); }
+  catch { throw new Error('服务响应无法读取，请重试。'); }
+  if (!response.ok) {
+    const label = body?.message || '无法访问询盘记录。';
+    const error = new Error(label + (body?.requestId ? ' 请求编号 ' + body.requestId : ''));
+    error.status = response.status;
+    throw error;
+  }
   return body;
 }
 async function saveReviewed(fields) {
