@@ -1,3 +1,5 @@
+import { generateReply } from './reply.mjs';
+import { InquiryError } from '../model.mjs';
 import { quoteDefaults } from './quote-defaults.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -35,6 +37,12 @@ createServer(async(req,res)=>{
     if(req.method==='GET' && /^\/(?:inquiries(?:\/(?:new|[a-f\d-]{36}))?)?$/.test(url.pathname)) {
       res.writeHead(200,{'content-type':'text/html; charset=utf-8'});return res.end(html.toString().replace('<html lang=', '<html data-records="local" lang='));
     }
+    const reply = /^\/api\/inquiries\/([a-f\d-]{36})\/reply$/.exec(url.pathname);
+    if (reply) {
+      if (req.method !== 'POST') throw new RecordError(405,'METHOD_NOT_ALLOWED','需要 POST。');
+      if (!req.headers['content-type']?.startsWith('application/json')) throw new RecordError(422,'INVALID_INPUT','需要 JSON 请求。');
+      return json(200,await generateReply(()=>store.get(workspace,reply[1]),await jsonBody(req)));
+    }
     const prefill = /^\/api\/inquiries\/([a-f\d-]{36})\/quote-defaults$/.exec(url.pathname);
     if (prefill && req.method === 'GET') return json(200,quoteDefaults(store.get(workspace,prefill[1])));
     const match=/^\/api\/inquiries(?:\/([a-f\d-]{36}))?$/.exec(url.pathname);
@@ -53,7 +61,7 @@ createServer(async(req,res)=>{
     if(req.method==='PATCH' && id) return json(200,store.update(workspace,id,body));
     throw new RecordError(405,'METHOD_NOT_ALLOWED','请求方式不支持。');
   } catch(error) {
-    const known=error instanceof RecordError;
+    const known=error instanceof RecordError || error instanceof InquiryError;
     json(known?error.status:500,{message:known?error.message:'处理失败。',code:known?error.code:'INTERNAL_ERROR',requestId});
   }
 }).listen(port,host,()=>console.log(origin+'/inquiries'));

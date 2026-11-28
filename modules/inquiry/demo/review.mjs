@@ -135,6 +135,7 @@ $('restart').onclick = () => {
 $('review').oninput = () => {
   dirty = true;
   $('handoff').hidden = true;
+  $('replyPanel').hidden = true;
   $('validation').textContent = '';
   $('confirm').disabled = false;
   $('summary').textContent = '待确认修订';
@@ -186,6 +187,7 @@ $('review').onsubmit = async event => {
 };
 function renderTransfer(fields,version) {
   if (durable) {
+    showReplyPanel(version);
     $('quoteDefaults').href='/api/inquiries/'+handoff.id+'/quote-defaults';
     $('quoteDefaults').hidden=false;
   }

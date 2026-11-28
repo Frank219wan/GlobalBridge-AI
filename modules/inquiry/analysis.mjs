@@ -1,20 +1,11 @@
+import { InquiryError, invalidOutput, requestModelJson } from './model.mjs';
+export { InquiryError, modelConfig } from './model.mjs';
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 const schema = JSON.parse(readFileSync(new URL('../../docs/engineering/inquiry/analysis.schema.json', import.meta.url), 'utf8'));
 const conforms = new Ajv2020({ strictRequired: false }).compile(schema);
 export const fieldNames = schema.properties.fields.required;
-
-export class InquiryError extends Error {
-  constructor(status, code, message, fieldErrors) {
-    super(message);
-    Object.assign(this, { status, code, fieldErrors });
-  }
-}
-
-function invalidOutput() {
-  return new InquiryError(503, 'INVALID_MODEL_OUTPUT', '分析结果无法核实，请重试或手动填写。');
-}
 
 export function validateAnalysis(candidate, inquiryText) {
   if (!conforms(candidate)) throw invalidOutput();
@@ -35,49 +26,7 @@ const instructions = [
   JSON.stringify(schema),
 ].join('\n');
 
-export function modelConfig(env = process.env) {
-  const { DASHSCOPE_API_KEY: key, INQUIRY_MODEL_ID: model, INQUIRY_MODEL_BASE_URL: base } = env;
-  let url;
-  try { url = new URL(base); } catch { /* handled below */ }
-  if (!key?.trim() || !model?.trim() || url?.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
-    throw new InquiryError(503, 'MODEL_NOT_CONFIGURED', '请配置服务端模型 ID、HTTPS Base URL 和凭证。');
-  }
-  url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
-  return { key, model, url };
-}
-
-export async function analyzeInquiry(inquiryText, { config = modelConfig(), fetchImpl = fetch, timeoutMs = 25000 } = {}) {
-  const signal = AbortSignal.timeout(timeoutMs);
-  let completion;
-  try {
-    const response = await fetchImpl(config.url, {
-      method: 'POST', redirect: 'error', signal,
-      headers: { Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: config.model, messages: [{ role: 'system', content: instructions }, { role: 'user', content: inquiryText }],
-        response_format: { type: 'json_object' }, enable_thinking: false, stream: false,
-      }),
-    });
-    if (!response.ok) {
-      if (response.status === 504 || response.status === 408) throw new InquiryError(504, 'MODEL_TIMEOUT', '分析超时，请重试。');
-      if (response.status === 429) throw new InquiryError(503, 'MODEL_THROTTLED', '模型服务繁忙，请稍后重试。');
-      throw new InquiryError(503, 'MODEL_UNAVAILABLE', '模型服务暂不可用。');
-    }
-    completion = await response.json();
-  } catch (error) {
-    if (signal.aborted) throw new InquiryError(504, 'MODEL_TIMEOUT', '分析超时，请重试。');
-    if (error instanceof InquiryError) throw error;
-    if (error instanceof SyntaxError) throw invalidOutput();
-    throw new InquiryError(503, 'MODEL_UNAVAILABLE', '模型服务暂不可用。');
-  }
-  const choice = completion?.choices?.[0];
-  if (choice?.finish_reason !== 'stop' || typeof choice.message?.content !== 'string') throw invalidOutput();
-  let candidate;
-  try { candidate = JSON.parse(choice.message.content); } catch { throw invalidOutput(); }
-  const analysis = validateAnalysis(candidate, inquiryText);
-  const usage = {};
-  for (const key of ['prompt_tokens', 'completion_tokens', 'total_tokens']) {
-    if (Number.isSafeInteger(completion.usage?.[key]) && completion.usage[key] >= 0) usage[key] = completion.usage[key];
-  }
-  return { analysis, usage };
+export async function analyzeInquiry(inquiryText, options) {
+  const { candidate, usage } = await requestModelJson(instructions, inquiryText, options);
+  return { analysis: validateAnalysis(candidate, inquiryText), usage };
 }

@@ -21,6 +21,12 @@
 <section id="handoff" class="panel" hidden tabindex="-1"><div class="heading"><h2>报价交接预览</h2><span class="tag">演示记录</span></div>
 <p><a id="quoteDefaults" hidden>读取已保存的报价预填 JSON</a></p><div class="metric"><span>已确认数量</span><strong id="handoffQty"></strong></div><p id="pending"></p>
 <details><summary>查看交给 D 的字段</summary><pre id="payload"></pre></details></section>
+<section id="replyPanel" class="panel" hidden><h2>商务回复</h2>
+<label for="replyLang">回复语言</label><select id="replyLang"><option value="en">English</option><option value="de">Deutsch</option></select>
+<div class="actions"><button id="generateReply">生成回复草稿</button></div><p id="replyStatus" role="status"></p>
+<div id="draft" hidden><label for="replySubject">主题</label><input id="replySubject">
+<label for="replyText">正文</label><textarea id="replyText" data-testid="reply-body"></textarea>
+<h3>待沟通事项</h3><ul id="followUps"></ul><button id="copyReply" data-testid="reply-copy">复制主题和正文</button></div></section>
 </div></div>
 </main>
 <script type="application/json" id="data">/* DEMO_DATA */</script><script type="module">/* DEMO_SCRIPT */</script></body></html>
