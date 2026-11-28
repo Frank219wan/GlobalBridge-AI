@@ -1,3 +1,4 @@
+import { quoteDefaults } from './quote-defaults.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -34,6 +35,8 @@ createServer(async(req,res)=>{
     if(req.method==='GET' && /^\/(?:inquiries(?:\/(?:new|[a-f\d-]{36}))?)?$/.test(url.pathname)) {
       res.writeHead(200,{'content-type':'text/html; charset=utf-8'});return res.end(html.toString().replace('<html lang=', '<html data-records="local" lang='));
     }
+    const prefill = /^\/api\/inquiries\/([a-f\d-]{36})\/quote-defaults$/.exec(url.pathname);
+    if (prefill && req.method === 'GET') return json(200,quoteDefaults(store.get(workspace,prefill[1])));
     const match=/^\/api\/inquiries(?:\/([a-f\d-]{36}))?$/.exec(url.pathname);
     if(!match) throw new RecordError(404,'NOT_FOUND','路径不存在。');
     const id=match[1];

@@ -185,6 +185,10 @@ $('review').onsubmit = async event => {
   renderTransfer(fields,version);
 };
 function renderTransfer(fields,version) {
+  if (durable) {
+    $('quoteDefaults').href='/api/inquiries/'+handoff.id+'/quote-defaults';
+    $('quoteDefaults').hidden=false;
+  }
   const transfer = { inquiryId: handoff.id, version, customerId: data.customerId, productId: data.productId,
     quantity: fields.quantity.value, unit: fields.quantity.unit };
   $('payload').textContent = JSON.stringify(transfer, null, 2);
