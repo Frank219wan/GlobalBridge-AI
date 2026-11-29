@@ -80,3 +80,7 @@ model Product {
   @@index([workspaceId, archivedAt, id])
   @@map("products")
 }
+
+generator client {
+  provider = "prisma-client-js"
+}
