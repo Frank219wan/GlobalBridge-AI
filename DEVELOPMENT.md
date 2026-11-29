@@ -4,3 +4,13 @@
 在 .env 中添加 DEMO_USERNAME 和 DEMO_PASSWORD（至少 12 个字符），执行 npm run seed:demo 初始化一个演示账号和专属工作区。重复运行会保留原口令和资料。生产部署使用 HTTPS。
 
 运行 npm run dev，打开 http://localhost:3000/login。输入演示账号，保存企业资料，再添加一个带型号、单位和单价的产品。刷新或退出后重新登录，产品仍应出现在列表中。使用另一个账号的独立工作区时，资料应独立。生产构建使用 npm run build，启动使用 npm start。
+
+## 通义千问询盘分析
+
+在本机 .env 或部署平台的服务端环境变量里配置：
+
+- `DASHSCOPE_API_KEY`：阿里云百炼 API Key。
+- `DASHSCOPE_WORKSPACE_ID`：该 Key 对应的华北 2（北京）业务空间 ID。
+- `DASHSCOPE_MODEL`：可选，默认 `qwen-flash`。
+
+重新启动或部署后，从资料页进入「外贸询盘分析」，粘贴脱敏后的正文即可提取六项采购信息、风险和追问。接口接受登录后的 `POST /api/inquiry-analyses`，请求体为 `{"text":"询盘正文"}`，最多 6000 字符。当前为独立试用入口，正文和结果仅用于当前请求和页面，不写入项目数据库。
