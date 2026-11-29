@@ -1,4 +1,29 @@
-# 询盘分析 · D3 联调
+# C 模块 · 询盘核实与商务沟通
+
+使用 Node.js 24.2+，在本目录运行 `node demo/rehearse.mjs`，或在 Windows 双击 `start-demo.cmd`。入口会创建独立 SQLite 排练库，生成版本 2、1,250 Stück 的参考询盘。询盘抽取与双语回复在排练模式中使用固定样例和模板。
+
+| 交付 | 入口 |
+| --- | --- |
+| 排练步骤、独立场次与重开 | [D12 演示指南](D12-演示指南.md) |
+| 字段、分析响应和三类标准询盘 | [D2 合同与样例](../../docs/engineering/inquiry/README.md) |
+| 报价方读取确认版本与数量 | [D7 报价联调](D7-报价联调.md) |
+| WebView2 异常恢复与剪贴板 | [D10 双端回归](qa/D10-双端回归.md) |
+| 三类询盘的保存、报价预填及英德回复 | [D11 回归记录](qa/D11-询盘回归.md) |
+
+## 接入平台前需要统一的合同
+
+2026-11-30 对照 `feat/platform-catalog-prisma@46a9c3f` 的 `app/api/inquiry-analyses/route.ts` 与 `lib/inquiry-analysis.ts`。两端均使用 `POST /api/inquiry-analyses`。接入应复用平台会话，在同一工作区校验客户、产品和调用额度。
+
+| 项目 | 平台分支 | C 模块 |
+| --- | --- | --- |
+| 输入 | text，最多 6,000 字符 | inquiryText，最多 12,000 字符，另含 customerId、productId |
+| 字段形状 | fields 数组，quantity 为文本，evidence 为原文 | fields 对象，quantity.value 为正整数或 null，单位单列，证据名为 evidenceText |
+| 采购条件 | specifications、delivery、tradeTerms | specification、deliveryDate、paymentTerms；贸易条款与付款条件需分别核实 |
+| 追问与缺项 | questions，缺项由字段状态表达 | followUpItems、missingFields |
+
+合并前由 A、C、D 选定统一的请求和返回字段。生产存储、登录、报价草稿页面和正式桌面安装包需要在团队共享测试环境联调。
+
+## 询盘分析与模型接入
 
 `handler.mjs` 提供 Web 标准的 POST 处理函数，`analysis.mjs` 调用兼容百炼的聊天接口，并按 [D2 Schema](../../docs/engineering/inquiry/analysis.schema.json) 校验响应。计划中的 Next.js 路由为 `POST /api/inquiry-analyses`。团队主分支提供应用基座后，可在 App Router 的 Node.js route 中导出 `createAnalysisPost(...)` 返回的函数。
 
@@ -58,4 +83,4 @@
 
 打开已保存询盘，选择 English 或 Deutsch，生成草稿后可编辑、复制。POST /api/inquiries/{id}/reply 接收 language、version，返回 subject、body、followUpItems、version、language、mode。回复草稿只保留在页面内。确认值保留采购术语的原文，未核实的条件转为追问。
 
-未设置模型配置时使用本地双语模板。配置百炼后，模型选择开场白与字段顺序，服务端校验并填入已确认值。生成前后均检查版本；版本变化返回 409，模型失败返回 503 或 504。真实模型与 WebView2 待联调。
+未设置模型配置时使用本地双语模板。配置百炼后，模型选择开场白与字段顺序，服务端校验并填入已确认值。生成前后均检查版本；版本变化返回 409，模型失败返回 503 或 504。独立 WebView2 回归已通过；真实模型和 E 的正式壳待联调。
