@@ -52,7 +52,8 @@ function fieldRow(key, field) {
   const title = element('label', label);
   const box = editBox('edit-' + key, field.value);
   title.htmlFor = box.id;
-  head.append(title, element('span', manual ? '手工录入' : statusNames[field.status], 'status ' + field.status));
+  const badge = element('span', manual ? '手工录入' : statusNames[field.status], 'status ' + field.status);
+  head.append(title, badge);
   row.append(head);
   let unit, accept;
   if (key === 'quantity') {
@@ -74,7 +75,7 @@ function fieldRow(key, field) {
     confirm.append(accept, ' 已核实原文中的待确认值');
     row.append(confirm);
   }
-  controls.set(key, { box, unit, accept });
+  controls.set(key, { box, unit, accept, badge });
   return row;
 }
 function showReview(result, isManual) {
@@ -86,6 +87,7 @@ function showReview(result, isManual) {
   const notes = [...result.risks, ...result.followUpItems];
   $('hintList').replaceChildren(...notes.map(text => element('li', text)));
   $('hints').hidden = !notes.length;
+  $('hintTitle').textContent = '风险与建议追问';
   $('summary').textContent = isManual ? '手动核实' : '样例分析结果';
   $('empty').hidden = true;
   $('review').hidden = false;
@@ -132,7 +134,9 @@ $('restart').onclick = () => {
   $('message').textContent = $('validation').textContent = '';
   input.focus();
 };
-$('review').oninput = () => {
+$('review').oninput = event => {
+  const badge = event.target.closest('.field')?.querySelector('.status');
+  if (badge) { badge.textContent = '待确认修订'; badge.className = 'status needs_review'; }
   dirty = true;
   $('handoff').hidden = true;
   $('replyPanel').hidden = true;
@@ -186,12 +190,20 @@ $('review').onsubmit = async event => {
   renderTransfer(fields,version);
 };
 function renderTransfer(fields,version) {
+  const resolutions = {edited:'已修订', accepted:'已确认', unresolved:'待核实'};
+  const provenance = {extracted:'原文已提取', missing:'原文缺项', needs_review:'原文需核实'};
+  for (const [key, field] of Object.entries(fields)) {
+    const {badge} = controls.get(key);
+    badge.textContent = resolutions[field.resolution] + ' · ' + (manual ? '手工录入' : provenance[field.status]);
+    badge.className = field.resolution === 'unresolved' ? 'status needs_review' : 'status';
+  }
+  $('hintTitle').textContent = '初次分析时的风险与追问';
   if (durable) {
     showReplyPanel(version);
     $('quoteDefaults').href='/api/inquiries/'+handoff.id+'/quote-defaults';
     $('quoteDefaults').hidden=false;
   }
-  const transfer = { inquiryId: handoff.id, version, customerId: data.customerId, productId: data.productId,
+  const transfer = { inquiryId: handoff.id, version, customerId: savedRecord?.customerId ?? data.customerId, productId: savedRecord?.productId ?? data.productId,
     quantity: fields.quantity.value, unit: fields.quantity.unit };
   $('payload').textContent = JSON.stringify(transfer, null, 2);
   $('handoffQty').textContent = transfer.quantity === null ? '待补全' : transfer.quantity.toLocaleString() + ' ' + transfer.unit;

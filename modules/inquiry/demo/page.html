@@ -7,13 +7,13 @@
 <nav id="navRecords" hidden><a href="/inquiries">询盘列表</a>　<a href="/inquiries/new">新建询盘</a></nav><h1>询盘核实工作台</h1><p class="intro">从客户原文核对采购条件，将确认后的数量交给报价模块。</p>
 <section id="recordsList" class="panel" hidden><div id="rows"></div><p id="listError" role="alert"></p><button id="more" hidden>加载更多</button></section><div class="layout">
 <section class="panel source"><h2>询盘原文</h2><p class="muted">选择样例，或粘贴已脱敏的询盘正文。</p>
-<label for="sample">演示样例</label><select id="sample"><option value="C-01">德文 · 完整采购需求</option><option value="C-02">英文 · 缺失采购条件</option><option value="C-03">英文 · 数量冲突</option><option value="custom">自定义正文</option></select>
+<div id="sourceEditor"><label for="sample">演示样例</label><select id="sample"><option value="C-01">德文 · 完整采购需求</option><option value="C-02">英文 · 缺失采购条件</option><option value="C-03">英文 · 数量冲突</option><option value="custom">自定义正文</option></select>
 <div class="line-label"><label for="source">客户正文</label><small id="count"></small></div>
 <textarea id="source" data-testid="inquiry-body" spellcheck="false"></textarea>
 <small>正文仅在本页使用，刷新后清空本次修改。</small>
 <div class="actions"><button id="analyze" data-testid="inquiry-analyze">分析样例</button><button class="light" id="restart" hidden>重新录入</button><button class="light" id="manual" hidden>手动核实</button></div>
-<p id="message" role="status" aria-live="polite"></p>
-<div id="hints" hidden><h3>风险与建议追问</h3><ul id="hintList"></ul></div>
+</div><p id="message" role="status" aria-live="polite"></p>
+<div id="hints" hidden><h3 id="hintTitle">风险与建议追问</h3><ul id="hintList"></ul></div>
 </section>
 <div class="stack"><section class="panel"><div class="heading"><h2>采购字段核实</h2><span class="tag" id="summary">待分析</span></div>
 <p id="empty" class="empty">分析后，在这里逐项核对六项采购字段及原文证据。</p>

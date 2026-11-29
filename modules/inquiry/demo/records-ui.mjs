@@ -54,7 +54,8 @@ async function startRecords() {
     $('more').onclick=()=>loadPage().catch(e=>{ $('listError').textContent=e.message; });
     await loadPage();
   } else if (path!=='/inquiries/new') {
-    $('analyze').hidden=true; $('sample').disabled=true; input.readOnly=true; input.value=''; count();
+    $('sourceEditor').hidden=true;
+    input.value=''; count();
     const record=await api('/api'+path);
     savedRecord=record;
     showReview({fields:record.fields, risks:record.risks, followUpItems:record.followUpItems},false);
