@@ -36,6 +36,7 @@ child.on('exit', (code) => {
   exitedEarly = code;
 });
 
+let titleReadError = null;
 function windowTitleFor(pid) {
   const script = `
     $p = Get-Process -Id ${pid} -ErrorAction SilentlyContinue
@@ -43,7 +44,8 @@ function windowTitleFor(pid) {
   `;
   try {
     return execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).trim();
-  } catch {
+  } catch (error) {
+    titleReadError = error;
     return '';
   }
 }
@@ -63,7 +65,11 @@ const check = (name, ok, detail = '') => {
 };
 
 check('进程存活', exitedEarly === null, exitedEarly === null ? '' : `提前退出，code=${exitedEarly}`);
-check('主窗口出现', Boolean(title), title || `${waitSec}s 内未取得窗口标题`);
+check(
+  '主窗口出现',
+  Boolean(title),
+  title || `${waitSec}s 内未取得窗口标题${titleReadError ? `；读取失败：${titleReadError.message}` : ''}`
+);
 if (title) {
   check('窗口标题', /GlobalBridge/i.test(title), title);
   check('非错误页标题', !/无法打开|运行时/.test(title), title);

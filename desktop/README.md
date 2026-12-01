@@ -62,9 +62,12 @@ docs/qa/                          双端证据模板、演示脚本、对接契�
 
 ```powershell
 # 需要 .NET 10 SDK（Windows x64）
-pwsh desktop/scripts/build-desktop.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File desktop\scripts\build-desktop.ps1
 
-# 产物默认在 desktop/artifacts/publish/GlobalBridgeAI.exe
+# 可分发 ZIP 与校验文件：
+# desktop/artifacts/GlobalBridgeAI-win-x64.zip
+# desktop/artifacts/GlobalBridgeAI-win-x64.zip.sha256
+# 解压后运行 GlobalBridgeAI.exe；目标机器需 .NET 10 Desktop Runtime (x64) 和 WebView2 Evergreen Runtime
 # 冒烟：起进程、查窗口标题、确认不崩
 node tests/e2e/scripts/webview2-smoke.mjs --url=https://<测试地址>
 ```
@@ -94,13 +97,17 @@ npx playwright test             # 再跑业务回归
 | `recovery.spec.ts` 异常恢复 4 条 | **4/4 通过**（桩环境实跑） |
 | `connectivity.spec.ts` HTTPS 门禁 | 按预期拦截 http 目标，行为正确 |
 | `probe.mjs` 探针 7 项分支 | 全部走通 |
-| 导航白名单自检 | **未运行**：本机无 .NET SDK，无法编译 |
-| C# 壳编译与启动 | **未运行**：同上 |
+| 导航白名单自检 | **16/16 通过** |
+| C# 壳编译与发布 | **通过**：Windows x64 framework-dependent publish |
+| ZIP 分发包与 SHA-256 | **通过**：完整构建脚本在 Windows PowerShell 5.1 执行并验证产物 |
+| 桌面窗口冒烟 | 未执行；不能据此宣称 WebView2 启动已验收 |
 | 真实部署联通 | 未开始：等 A 的 HTTPS 地址 |
 | 全链路回归 | 未开始：等 A/D 接口就绪 |
 
-本机仅有 .NET 8 运行时、无 SDK，因此 C# 代码虽已写完，**未经编译验证**。
-装上 .NET 10 SDK 后先跑 `build-desktop.ps1`，它会先跑导航自检再发布，编译错误会直接暴露。
+本机 .NET 10 SDK 已用于导航自检与 C# 发布验证。发布为 framework-dependent，目标 Windows x64
+机器必须另行安装 .NET 10 Desktop Runtime 与 WebView2 Evergreen Runtime。真实 HTTPS、清洁机器安装、
+Web↔桌面端保存/重开及证据表仍未验收。构建过程中仍有 WebView2 WPF 引用触发的 `MSB3277`
+`WindowsBase` 版本冲突警告；本次发布成功，但警告尚未消除。
 
 回归脚本已在本地桩环境实跑通过（详见 `docs/qa/E-回归清单.md`）。桩只用于验证脚本自身，
 不产生验收证据；真实验收指向 A 的部署。

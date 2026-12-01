@@ -11,8 +11,8 @@
 | `web/quote.spec.ts` | 1000×2.35=2350.00、负数拦截、超精度拦截、数量上限、缺项草稿、确认回查 | D 报价页 + testid | **6/6 通过**（桩环境） |
 | `web/recovery.spec.ts` | 503 保留输入、断网恢复、未登录跳转、重复提交幂等 | A 会话 + D 报价页 | **4/4 通过**（桩环境） |
 | `scripts/probe.mjs` | 协议、健康检查结构、敏感信息泄露、响应头 | A 部署地址 | 7 项分支已验 |
-| `scripts/webview2-smoke.mjs` | 壳进程存活、主窗口出现、标题正确、非错误页 | 桌面产物 | 等 .NET 10 SDK |
-| `desktop/tests/NavPolicyCheck` | 白名单放行/拦截 16 条（含后缀伪装、子域、http、file、mailto） | 无 | 等 .NET 10 SDK 编译 |
+| `scripts/webview2-smoke.mjs` | 壳进程存活、主窗口出现、标题正确、非错误页 | 桌面产物 | 尚未运行 |
+| `desktop/tests/NavPolicyCheck` | 白名单放行/拦截 16 条（含后缀伪装、子域、http、file、mailto） | 无 | **16/16 通过** |
 
 ## 二、手工验收（不自动化，理由明确）
 
@@ -38,8 +38,8 @@
 
 ## 四、本机已执行记录
 
-执行环境：Windows，Node 24，Playwright 1.65.1，Chromium 1226（复用本机已有二进制，
-通过 `GBAI_CHROME_PATH` 指定）。被测目标为本地桩服务，**非验收证据**。
+执行环境：Windows，Node 24，Playwright 1.65.1，使用本机 Microsoft Edge（通过 `GBAI_CHROME_PATH`
+指定）。被测目标为本地桩服务，**非验收证据**。
 
 | 检查 | 结果 |
 | --- | --- |
@@ -51,8 +51,15 @@
 | `probe.mjs` 不可达地址 | 通过，报"无法连接"并 exit 1 |
 | `probe.mjs` 对桩（7 项分支） | 通过，协议项正确判失败，健康检查/敏感信息/响应头均走通 |
 | `.mjs` 脚本语法检查 | 通过 |
-| C# 编译与导航自检 | **未执行**：本机无 .NET SDK（仅 .NET 8 运行时） |
+| C# 编译与导航自检 | **通过**：.NET 10 SDK，导航自检 16/16 |
+| Windows x64 桌面发布 | **通过**：framework-dependent publish |
+| ZIP / SHA-256 构建脚本 | **通过**：Windows PowerShell 5.1 完整执行，ZIP 可解压且校验值匹配 |
+| WebView2 窗口冒烟 | 未执行 |
 
+本机发布验证不等于目标机器验收：分发包要求 Windows x64、.NET 10 Desktop Runtime 与 WebView2 Evergreen
+Runtime。尚未验证清洁机器安装、真实 HTTPS 部署或 Web↔桌面端完整保存/重开流程；不得把桩环境和本机
+编译结果作为双端验收证据。构建仍输出 WebView2 WPF 引用相关的 `MSB3277` `WindowsBase` 版本冲突
+警告，但自检与发布均成功。
 ### 执行命令
 
 ```bash
