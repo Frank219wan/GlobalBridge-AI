@@ -1,0 +1,28 @@
+{
+  "name": "@globalbridge/search-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {".": {"types": "./dist/src/index.d.ts", "default": "./dist/src/index.js"}},
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "demo": "npm run build && node dist/src/demo.js",
+    "live": "npm run build && node --env-file=.env.local dist/src/live-run.js",
+    "phase31:live": "npm run build && node --env-file=.env.local dist/src/phase31-live.js",
+    "phase32:live": "npm run build && node --env-file=.env.local dist/src/phase32-live.js",
+    "phase32:benchmark": "npm run build && node --env-file=.env.local dist/src/phase32-benchmark.js",
+    "phase3:final-live": "npm run build && node --env-file=.env.local dist/src/phase3-final-live.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.5.0",
+    "tldts": "^7.6.1"
+  }
+}

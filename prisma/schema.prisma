@@ -16,6 +16,10 @@ model Workspace {
   updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
   accounts DemoAccount[]
   company Company?
+  marketRuns MarketRun[]
+  customerCandidates CustomerCandidate[]
+  sourceEvidence SourceEvidence[]
+  customers Customer[]
 
   @@map("workspaces")
 }
@@ -76,9 +80,119 @@ model Product {
   createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
   updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
   company Company @relation(fields: [workspaceId], references: [workspaceId], onDelete: Restrict)
+  marketRuns MarketRun[]
+  customerCandidates CustomerCandidate[]
+  customers Customer[]
 
   @@index([workspaceId, archivedAt, id])
+  @@unique([id, workspaceId])
   @@map("products")
+}
+
+// B module proposal: apply the incremental migration only after A approves this shared schema.
+model MarketRun {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  productId String @db.Uuid @map("product_id")
+  countryCode String @db.VarChar(2) @map("country_code")
+  provenance String @db.VarChar(16)
+  status String @db.VarChar(24)
+  businessStatus String @db.VarChar(40) @map("business_status")
+  permissionStatus String @db.VarChar(24) @map("permission_status")
+  providerStatuses Json @map("provider_statuses")
+  summary String @db.Text
+  searchedAt DateTime @db.Timestamptz(3) @map("searched_at")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  candidates CustomerCandidate[]
+  evidence SourceEvidence[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId, createdAt, id])
+  @@map("market_runs")
+}
+
+model CustomerCandidate {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  marketRunId String @db.Uuid @map("market_run_id")
+  productId String @db.Uuid @map("product_id")
+  coreCandidateId String @map("core_candidate_id")
+  name String
+  legalName String? @map("legal_name")
+  website String?
+  countryCode String? @db.VarChar(2) @map("country_code")
+  business String? @db.Text
+  roles Json
+  verificationStatus String @db.VarChar(32) @map("verification_status")
+  recommendationStatus String @db.VarChar(32) @map("recommendation_status")
+  purchaseIntent String @db.VarChar(24) @map("purchase_intent")
+  matchReasons Json @map("match_reasons")
+  missingFields Json @map("missing_fields")
+  coreSnapshot Json @map("core_snapshot")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  marketRun MarketRun @relation(fields: [marketRunId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  product Product @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  evidence SourceEvidence[]
+  customer Customer?
+
+  @@unique([id, workspaceId])
+  @@unique([marketRunId, coreCandidateId])
+  @@index([workspaceId, marketRunId])
+  @@map("market_candidates")
+}
+
+model SourceEvidence {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  marketRunId String @db.Uuid @map("market_run_id")
+  candidateId String? @db.Uuid @map("candidate_id")
+  evidenceId String @map("evidence_id")
+  sourceId String @map("source_id")
+  sourceUrl String @db.Text @map("source_url")
+  sourceType String @db.VarChar(32) @map("source_type")
+  providerId String @map("provider_id")
+  supportedField String @map("supported_field")
+  observedValue String @db.Text @map("observed_value")
+  provenance String @db.VarChar(16)
+  acquisitionMethod String? @map("acquisition_method")
+  usagePolicy Json @map("usage_policy")
+  retrievedAt DateTime @db.Timestamptz(3) @map("retrieved_at")
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  marketRun MarketRun @relation(fields: [marketRunId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  candidate CustomerCandidate? @relation(fields: [candidateId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+
+  @@unique([marketRunId, evidenceId])
+  @@index([workspaceId, candidateId])
+  @@map("source_evidence")
+}
+
+model Customer {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  productId String @db.Uuid @map("product_id")
+  candidateId String @unique @db.Uuid @map("candidate_id")
+  canonicalKey String @map("canonical_key")
+  name String
+  legalName String @map("legal_name")
+  website String
+  countryCode String @db.VarChar(2) @map("country_code")
+  business String? @db.Text
+  roles Json
+  matchReasons Json @map("match_reasons")
+  verificationStatus String @db.VarChar(32) @map("verification_status")
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  candidate CustomerCandidate @relation(fields: [candidateId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+
+  @@unique([workspaceId, canonicalKey])
+  @@unique([candidateId, workspaceId])
+  @@index([workspaceId, productId])
+  @@map("customers")
 }
 
 generator client {
