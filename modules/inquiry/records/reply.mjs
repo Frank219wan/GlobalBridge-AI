@@ -27,7 +27,7 @@ export async function generateReply(readRecord, body, {
   if (!body || !['en','de'].includes(body.language) || !Number.isSafeInteger(body.version) || body.version < 1)
     throw new InquiryError(422,'INVALID_INPUT','请选择英文或德文，并提供当前版本。');
   const {language,version} = body;
-  const record = readRecord();
+  const record = await readRecord();
   versionCheck(record,version);
   const words = copy[language];
   const facts = {};
@@ -51,7 +51,7 @@ export async function generateReply(readRecord, body, {
     order = candidate.order;
     introduction = candidate.introduction;
   }
-  versionCheck(readRecord(),version);
+  versionCheck(await readRecord(),version);
   const followUpItems = keys.filter(k=>!Object.hasOwn(facts,k)).map(k=>words.questions[keys.indexOf(k)]);
   const sections = [words.greeting];
   if (order.length) sections.push(words.introductions[introduction]+'\n'+order.map(k=>words.labels[keys.indexOf(k)]+': '+facts[k]).join('\n'));

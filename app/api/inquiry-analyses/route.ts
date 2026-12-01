@@ -1,3 +1,4 @@
+import {reserveCall} from '../../../lib/inquiry-quota';
 import { sameOrigin, session } from '../../../lib/api';
 import { database } from '../../../lib/db.mjs';
 import { createAnalysisPost } from '../../../modules/inquiry/handler.mjs';
@@ -5,7 +6,7 @@ import { InquiryError } from '../../../modules/inquiry/model.mjs';
 
 export const maxDuration = 30;
 
-const dailyLimit = 20;
+
 
 export const POST = createAnalysisPost({
   async getWorkspace(request: Request) {
@@ -28,15 +29,5 @@ export const POST = createAnalysisPost({
     ]);
     return Boolean(customer && product);
   },
-  async reserveCall(workspaceId: string) {
-    const day = new Date().toISOString().slice(0, 10);
-    const updated = await database().$executeRaw`
-      INSERT INTO inquiry_quotas (workspace_id, day, calls)
-      VALUES (${workspaceId}::uuid, ${day}::date, 1)
-      ON CONFLICT (workspace_id, day) DO UPDATE
-      SET calls = inquiry_quotas.calls + 1
-      WHERE inquiry_quotas.calls < ${dailyLimit}
-    `;
-    return updated === 1;
-  },
+  reserveCall,
 });
