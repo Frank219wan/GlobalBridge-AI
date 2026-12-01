@@ -1,0 +1,7 @@
+# Company Evidence Contract
+
+Every supported candidate fact carries evidence IDs. An `EvidenceRecord` links ID, source ID/URL/type, exact supported field and observed value, retrieval time, verification method, usage policy and provenance (`MOCK`, `HISTORICAL`, `LIVE`, `DEMO`). Missing facts remain `UNKNOWN`; unsupported inferences remain `NEEDS_REVIEW`. `validateEvidence` rejects missing IDs, unknown source IDs and empty evidence values. A directory listing alone never proves purchase intent. Manufacturer and competitor are separate assessments; a company may hold several commercial roles.
+
+`SourceUsagePolicy` has independent display, LLM processing, metadata, excerpt, full-body and derived-data storage permissions plus attribution. Unknown and denied rights block deterministic processing, extraction and display. `processingAllowed`, display and persistence are independent: a live view may be allowed while saving remains forbidden. Synthetic fixture rights are explicitly marked `SYNTHETIC_TEST`, never supplier authorization. Save routes must recheck metadata and derived storage rights. No full third-party page body is persisted by this module.
+
+Deduplication uses `tldts` Public Suffix List registrable domains. It merges only when legal names agree; different legal names on one registrable domain produce conflict records. Group/subsidiary relationships still require a team rule and independent evidence.
