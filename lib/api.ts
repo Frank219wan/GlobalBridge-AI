@@ -29,7 +29,11 @@ export function handle(run: () => Promise<unknown>, status = 200) {
 }
 export function sameOrigin(r: Request) {
   const origin = r.headers.get('origin');
-  if (origin && origin !== new URL(r.url).origin) throw new Failure(403,'ORIGIN','请求来源无效');
+  if (!origin) return;
+  const url = new URL(r.url);
+  const host = r.headers.get('host');
+  const requestOrigin = host ? new URL(`${url.protocol}//${host}`).origin : url.origin;
+  if (origin !== requestOrigin) throw new Failure(403,'ORIGIN','请求来源无效');
 }
 export async function body(r: Request): Promise<Record<string,unknown>> {
   sameOrigin(r);
