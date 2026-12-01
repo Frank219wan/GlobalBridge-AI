@@ -64,3 +64,11 @@ Provider 错误/超时仅通过本地 Mock 行为触发。测试不涉及网络�
 上述本地数据库和 HTTP 验收针对 B 分支所基于的 A 提交 `46a9c3f`。交付前 fetch 发现 A 分支已前进至 `8cfa8a4`，新增 `202612010001_inquiry_references` 迁移和 C 询盘合同。该迁移创建最小 `customers` 表；B 的 `202612010001_market_customer_integration` 也创建 `customers`，且 B 的 Prisma `Customer` 字段及关系更完整。**两项迁移尚不能依次在同一数据库上运行**，本报告的本地迁移通过结果不能外推到最新 A 基线。B 分支未合入或覆盖 A/C 新代码，需 A/C 确定共享 Customer 模型及迁移顺序后再做合并前重测。
 
 最新 A 的 C 询盘接口分别验证 customerId 与 productId 属于同一工作区，尚未验证客户与产品之间的关联关系；B 的客户记录含 productId。C 需确认是否要校验该配对。此项属于交接合同待审，不计入本地 B Mock 闭环通过范围。
+
+## 2026-12-02 B/C 联合分支复测
+
+基线为 A 的 8cfa8a4、B 的 60ba1a7 和 C 的 d8fb2cb。保留 A 原有 customers 表和 C 的确认询盘，新增 202612020001_market_customer_extension。已存在的旧客户可继续使用原 ID，不需要补造来源证据。B 保存已核验候选时继续要求产品、证据和身份字段。来源产品用于预选，询盘用户可以选择同一工作区的另一款有效产品。
+
+在已有 C 记录的独立 PostgreSQL 库上应用迁移后，Prisma 比对无差异，旧客户、旧询盘及版本可回查。Edge 实测登录、运行德国市场 Mock 搜索并保存推荐客户、从客户详情进入已预选两项资料的询盘、手工核实、保存刷新、英德模板和报价读取。双工作区 HTTP 验证包含旧客户空证据、幂等与并发版本和报价单位检查。生产构建、类型检查以及 B 的 92 项核心与 7 项业务测试通过。
+
+复现联合回归时启动本地开发服务，设置 SEARCH_INTELLIGENCE_MODE=mock 与 INQUIRY_QA_MARKET_MOCK=1，按 DEVELOPMENT.md 运行平台检查脚本。测试使用合成资料，真实搜索与百炼、共享库迁移和正式桌面端验收仍待团队执行。

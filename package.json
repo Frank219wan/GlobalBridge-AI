@@ -13,6 +13,7 @@
     "test:integration": "npm run build -w @globalbridge/search-intelligence && node --test test/market-customer.test.mjs"
   },
   "dependencies": {
+    "ajv": "^8.20.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "next": "^16.0.0",

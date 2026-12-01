@@ -16,6 +16,7 @@ model Workspace {
   updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
   accounts DemoAccount[]
   company Company?
+  inquiryQuotas InquiryQuota[]
   marketRuns MarketRun[]
   customerCandidates CustomerCandidate[]
   sourceEvidence SourceEvidence[]
@@ -86,6 +87,8 @@ model Product {
 
   @@index([workspaceId, archivedAt, id])
   @@unique([id, workspaceId])
+  inquiries Inquiry[]
+  @@unique([workspaceId,id])
   @@map("products")
 }
 
@@ -172,29 +175,62 @@ model SourceEvidence {
 model Customer {
   id String @id @default(uuid()) @db.Uuid
   workspaceId String @db.Uuid @map("workspace_id")
-  productId String @db.Uuid @map("product_id")
-  candidateId String @unique @db.Uuid @map("candidate_id")
-  canonicalKey String @map("canonical_key")
+  productId String? @db.Uuid @map("product_id")
+  candidateId String? @unique @db.Uuid @map("candidate_id")
+  canonicalKey String? @map("canonical_key")
   name String
-  legalName String @map("legal_name")
-  website String
-  countryCode String @db.VarChar(2) @map("country_code")
+  legalName String? @map("legal_name")
+  website String?
+  countryCode String? @db.VarChar(2) @map("country_code")
   business String? @db.Text
-  roles Json
-  matchReasons Json @map("match_reasons")
-  verificationStatus String @db.VarChar(32) @map("verification_status")
+  roles Json?
+  matchReasons Json? @map("match_reasons")
+  verificationStatus String? @db.VarChar(32) @map("verification_status")
   createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
-  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3) @map("updated_at")
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  product Product @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
-  candidate CustomerCandidate @relation(fields: [candidateId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  product Product? @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  candidate CustomerCandidate? @relation(fields: [candidateId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
 
   @@unique([workspaceId, canonicalKey])
   @@unique([candidateId, workspaceId])
   @@index([workspaceId, productId])
+  inquiries Inquiry[]
+  @@index([workspaceId])
+  @@unique([workspaceId,id])
   @@map("customers")
 }
 
 generator client {
   provider = "prisma-client-js"
+}
+
+model InquiryQuota {
+  workspaceId String    @map("workspace_id") @db.Uuid
+  day         DateTime  @db.Date
+  calls       Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, day])
+  @@map("inquiry_quotas")
+}
+
+model Inquiry {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  customerId String @db.Uuid @map("customer_id")
+  productId String @db.Uuid @map("product_id")
+  customer Customer @relation(fields:[workspaceId,customerId],references:[workspaceId,id],onDelete:Restrict,onUpdate:Restrict)
+  product Product @relation(fields:[workspaceId,productId],references:[workspaceId,id],onDelete:Restrict,onUpdate:Restrict)
+  submitKey String @map("submit_key")
+  digest String
+  fields Json
+  risks Json
+  followUpItems Json @map("follow_up_items")
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  @@unique([workspaceId,submitKey])
+  @@index([workspaceId,updatedAt,id])
+  @@map("inquiries")
 }
