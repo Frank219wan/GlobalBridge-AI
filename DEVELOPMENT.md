@@ -18,10 +18,18 @@
 `POST /api/inquiry-analyses` 接受 `customerId`、`productId`、
 `inquiryText`。服务端验证登录、同工作区关联和每日 UTC 20 次调用额度。
 分析按 C 的 JSON Schema 验证，正文和结果不写入数据库。客户表为联调提供最小持久化引用，
-正式的 B 客户发现与导入流程仍待接入。
+也可使用下述 B 模块保存客户。
 
 ## C 模块确认、回复和报价联调
 
 应用 `202612010002_confirmed_inquiries` 迁移后，登录并打开 `/inquiries/new`。选择客户和产品，粘贴脱敏询盘，分析后逐项核实。若模型不可用，可切换手工核实。确认后进入详情，刷新可回查，支持编辑、生成英德草稿及读取报价预填。原文和字段证据仅在确认前的页面中显示。
 
 在独立的一次性 PostgreSQL 数据库应用所有迁移，启动使用该数据库的本地服务。在仓库根目录设置指向该库的 `DATABASE_URL` 与指向该服务的 `INQUIRY_QA_ORIGIN`（两者的主机使用 `127.0.0.1`），关闭真实模型配置，运行 `node modules/inquiry/qa/platform-smoke.mjs`。脚本会创建两个测试工作区并验证保存、隔离、旧版本、目录计价和双语回复。完整的离线和合同回归入口见 [C 模块说明](modules/inquiry/README.md)。
+
+## B 市场与客户本地集成草案
+
+`feature/market-customer-integration` 从 A 平台分支本地合入 B Core。仓库根目录使用 npm workspace 安装 `packages/search-intelligence`；运行 `npm run typecheck`、`npm run test:integration`、`npm test -w @globalbridge/search-intelligence`。`npm run build` 会先构建 B 包，再生成 Prisma Client 并构建 Next.js。B 的增量 Migration 尚待 A 审核，不要对生产库执行。开发环境默认显示清楚标记的 Mock 市场结果；生产环境默认关闭 B 搜索及客户转换。参见 [集成报告](B_INTEGRATION_REPORT.md)与 [接口草案](docs/engineering/B-MARKET-CUSTOMER-CONTRACT.md)。
+
+B/C 共用同一张客户表。已执行 A/C 迁移的环境按顺序追加 `202612020001_market_customer_extension`，保留现有客户 ID 和询盘。曾单独运行 B 草案迁移的实验库沿用原分支，使用全新实验库验证此集成版。B 保存的客户携带来源产品，在客户详情点击「新建询盘」预选客户和产品。客户可采购工作区内其他有效产品，询盘页允许更换，原发现记录仍保留其来源产品。旧演示客户仍可手选产品。
+
+在同一个本地开发服务打开 `SEARCH_INTELLIGENCE_MODE=mock`，给检查脚本设置 `INQUIRY_QA_MARKET_MOCK=1`，即可额外验证 B 已核验客户进入 C 的完整路径。结果见 [B/C 联合复测记录](B_DATABASE_E2E_REPORT.md)。

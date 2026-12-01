@@ -60,7 +60,7 @@ try {
   const product = await call(
     '/api/products',
     'POST',
-    { name: 'QA Sensor', unit: 'Stück', unitPrice: '2.35', currency: 'EUR' },
+    { name: 'Smart Home Sensor', specifications: 'KNX', introduction: 'Building automation', unit: 'Stück', unitPrice: '2.35', currency: 'EUR' },
     a.cookie
   );
   assert.equal(product.status, 201);
@@ -69,6 +69,24 @@ try {
     customerId: customer.id,
     productId: product.data.id,
   };
+  if (process.env.INQUIRY_QA_MARKET_MOCK === '1') {
+    const legacy = await call('/api/customers/' + customer.id, 'GET', undefined, a.cookie);
+    assert.equal(legacy.status, 200);
+    assert.deepEqual(legacy.data.evidence, []);
+    const run = await call('/api/market-runs', 'POST', {productId: product.data.id, countryCode: 'DE'}, a.cookie);
+    assert.equal(run.status, 201);
+    assert.equal(run.data.provenance, 'MOCK');
+    const candidate = run.data.candidates.find(c => c.recommendationStatus === 'RECOMMENDED');
+    assert.ok(candidate);
+    const imported = await call('/api/customers', 'POST', {runId: run.data.runId, candidateId: candidate.id}, a.cookie);
+    assert.equal(imported.status, 201);
+    assert.equal(imported.data.productId, product.data.id);
+    input.customerId = imported.data.id;
+    const handoff = await fetch(new URL('/customers/' + input.customerId, base), {headers: {cookie: a.cookie}});
+    assert.equal(handoff.status, 200);
+    const html = await handoff.text();
+    assert.ok(html.includes('customerId=' + input.customerId + '&amp;productId=' + input.productId));
+  }
   const header = { 'Idempotency-Key': randomUUID() };
   const create = () => call(root, 'POST', input, a.cookie, header);
   const pair = await Promise.all([create(), create()]);
