@@ -2,7 +2,7 @@
 /**
  * 部署探针：D2 前先确认 A 的地址能连、TLS 正常、/api/healthz 返回结构符合合同。
  * 用法：node scripts/probe.mjs            （读 GBAI_WEB_URL）
- *       node scripts/probe.mjs https://... 
+ *       node scripts/probe.mjs https://...
  * 不依赖 Playwright，队友环境没装浏览器也能跑。
  */
 

@@ -19,6 +19,16 @@
 | [知乎能力评估任务（Codex）](prompts/ZHIHU_CAPABILITY_EVALUATION.md) | 独立 PoC 子任务，非完整 B 岗位实施规范 |
 | [旧版技术方案归档](docs/archive/2026-11-21/) | 历史参考 |
 
+## 当前实现入口
+
+| 模块 | 入口 | 状态 |
+| --- | --- | --- |
+| A 平台与资料 | [开发说明](DEVELOPMENT.md) | Next.js 登录、工作区、企业资料、产品目录及独立询盘分析入口；需要 Node.js 24 和 PostgreSQL 配置。 |
+| B 市场与客户 | [搜索情报包](packages/search-intelligence/README.md) | 独立 TypeScript 搜索/核验包和离线 Mock 测试；尚无接入平台的市场/客户页面与持久化，也未完成三家目标企业的真实验收。 |
+| C 询盘与商务沟通 | [模块说明](modules/inquiry/README.md) | 独立模块，包含询盘核实、记录、报价交接与英德回复；接入平台前仍需与 A 统一 API 字段和会话、存储适配。 |
+| D 报价与历史 | [D7 交接说明](modules/inquiry/D7-报价联调.md) | 有本地报价预填交接和 E2E 桩测试；根应用尚无报价页面/API、报价历史快照或跨端回查。 |
+| E 桌面与双端验收 | [桌面说明](desktop/README.md) | WinForms/WebView2 壳、导航自检和 Playwright 回归；真实双端验收仍需部署 HTTPS 应用。 |
+
 ## 推荐架构
 
 Next.js App Router + React + TypeScript + Node.js 24 LTS；Next.js Route Handlers；首选 PostgreSQL + Prisma；Windows 使用 WinForms + .NET 10 LTS + WebView2 Evergreen。两个客户端访问同一个 HTTPS 应用与业务记录。
@@ -33,7 +43,7 @@ A 平台与资料；B 市场与客户；C 询盘与商务沟通；D 报价与历
 
 - 两次历史真实全网搜索（中文、英文）调用成功；德文、客户核验、额度、授权、稳定性、部署环境尚未验收。
 - 官方 Skill / CLI 是可选开发验证工具，每个环境独立检查安装、兼容性、认证及额度。
-- 当前仅完成文档初始化及更新，尚未实现业务系统或 PoC。
+- 各模块已提供可独立运行的应用、演示或回归；生产数据库、真实模型/搜索授权、C 与 A 的接口联调，以及部署验收仍未完成。离线桩测试不代表生产验收。
 - 旧 PRD PDF 曾推荐 FastAPI + Tauri；现保留产品需求原文，但实施优先参照最新五人版。邮件历史等冲突以团队冻结合同为准。
 
 ## 安全
