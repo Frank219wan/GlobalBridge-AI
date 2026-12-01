@@ -18,4 +18,10 @@
 `POST /api/inquiry-analyses` 接受 `customerId`、`productId`、
 `inquiryText`。服务端验证登录、同工作区关联和每日 UTC 20 次调用额度。
 分析按 C 的 JSON Schema 验证，正文和结果不写入数据库。客户表为联调提供最小持久化引用，
-正式的 B 客户发现与导入流程以及 C 询盘保存和商务回复需另行接入。
+正式的 B 客户发现与导入流程仍待接入。
+
+## C 模块确认、回复和报价联调
+
+应用 `202612010002_confirmed_inquiries` 迁移后，登录并打开 `/inquiries/new`。选择客户和产品，粘贴脱敏询盘，分析后逐项核实。若模型不可用，可切换手工核实。确认后进入详情，刷新可回查，支持编辑、生成英德草稿及读取报价预填。原文和字段证据仅在确认前的页面中显示。
+
+在独立的一次性 PostgreSQL 数据库应用所有迁移，启动使用该数据库的本地服务。在仓库根目录设置指向该库的 `DATABASE_URL` 与指向该服务的 `INQUIRY_QA_ORIGIN`（两者的主机使用 `127.0.0.1`），关闭真实模型配置，运行 `node modules/inquiry/qa/platform-smoke.mjs`。脚本会创建两个测试工作区并验证保存、隔离、旧版本、目录计价和双语回复。完整的离线和合同回归入口见 [C 模块说明](modules/inquiry/README.md)。

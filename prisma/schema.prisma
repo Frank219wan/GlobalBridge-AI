@@ -80,6 +80,8 @@ model Product {
   company Company @relation(fields: [workspaceId], references: [workspaceId], onDelete: Restrict)
 
   @@index([workspaceId, archivedAt, id])
+  inquiries Inquiry[]
+  @@unique([workspaceId,id])
   @@map("products")
 }
 
@@ -94,6 +96,8 @@ model Customer {
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@index([workspaceId])
+  inquiries Inquiry[]
+  @@unique([workspaceId,id])
   @@map("customers")
 }
 
@@ -105,4 +109,24 @@ model InquiryQuota {
 
   @@id([workspaceId, day])
   @@map("inquiry_quotas")
+}
+
+model Inquiry {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid @map("workspace_id")
+  customerId String @db.Uuid @map("customer_id")
+  productId String @db.Uuid @map("product_id")
+  customer Customer @relation(fields:[workspaceId,customerId],references:[workspaceId,id],onDelete:Restrict,onUpdate:Restrict)
+  product Product @relation(fields:[workspaceId,productId],references:[workspaceId,id],onDelete:Restrict,onUpdate:Restrict)
+  submitKey String @map("submit_key")
+  digest String
+  fields Json
+  risks Json
+  followUpItems Json @map("follow_up_items")
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
+  @@unique([workspaceId,submitKey])
+  @@index([workspaceId,updatedAt,id])
+  @@map("inquiries")
 }
