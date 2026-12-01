@@ -5,12 +5,17 @@
 
 运行 npm run dev，打开 http://localhost:3000/login。输入演示账号，保存企业资料，再添加一个带型号、单位和单价的产品。刷新或退出后重新登录，产品仍应出现在列表中。使用另一个账号的独立工作区时，资料应独立。生产构建使用 npm run build，启动使用 npm start。
 
-## 通义千问询盘分析
+## C 模块询盘分析
 
-在本机 .env 或部署平台的服务端环境变量里配置：
+在服务端配置 `DASHSCOPE_API_KEY`、`INQUIRY_MODEL_ID` 和
+`INQUIRY_MODEL_BASE_URL`。Base URL 使用业务空间对应的 HTTPS 地址，路径止于
+`/compatible-mode/v1`。更新原 A 分支的部署时需补齐后两个变量。
 
-- `DASHSCOPE_API_KEY`：阿里云百炼 API Key。
-- `DASHSCOPE_WORKSPACE_ID`：该 Key 对应的华北 2（北京）业务空间 ID。
-- `DASHSCOPE_MODEL`：可选，默认 `qwen-flash`。
+应用 `202612010001_inquiry_references` 迁移后，可在本地 .env 设置
+`DEMO_INQUIRY_CUSTOMER=1` 并重新运行 `npm run seed:demo`，为该演示账号的
+工作区添加一条演示客户。先保存一件产品，再从资料页进入询盘分析并选择两项关联。
 
-重新启动或部署后，从资料页进入「外贸询盘分析」，粘贴脱敏后的正文即可提取六项采购信息、风险和追问。接口接受登录后的 `POST /api/inquiry-analyses`，请求体为 `{"text":"询盘正文"}`，最多 6000 字符。当前为独立试用入口，正文和结果仅用于当前请求和页面，不写入项目数据库。
+`POST /api/inquiry-analyses` 接受 `customerId`、`productId`、
+`inquiryText`。服务端验证登录、同工作区关联和每日 UTC 20 次调用额度。
+分析按 C 的 JSON Schema 验证，正文和结果不写入数据库。客户表为联调提供最小持久化引用，
+正式的 B 客户发现与导入流程以及 C 询盘保存和商务回复需另行接入。

@@ -15,6 +15,8 @@ model Workspace {
   createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
   updatedAt DateTime @updatedAt @db.Timestamptz(3) @map("updated_at")
   accounts DemoAccount[]
+  customers Customer[]
+  inquiryQuotas InquiryQuota[]
   company Company?
 
   @@map("workspaces")
@@ -83,4 +85,24 @@ model Product {
 
 generator client {
   provider = "prisma-client-js"
+}
+
+model Customer {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  name        String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId])
+  @@map("customers")
+}
+
+model InquiryQuota {
+  workspaceId String    @map("workspace_id") @db.Uuid
+  day         DateTime  @db.Date
+  calls       Int
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, day])
+  @@map("inquiry_quotas")
 }
