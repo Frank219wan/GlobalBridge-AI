@@ -25,7 +25,7 @@ internal static class Program
         Check("http 不放行", policy.IsInShell(new Uri("http://gbai.example.com/login")), false);
         Check("外部站点不放行", policy.IsInShell(new Uri("https://www.zhihu.com/")), false);
         Check("外部站点后缀伪装不放行", policy.IsInShell(new Uri("https://gbai.example.com.evil.test/")), false);
-        Check("子域默认不放行", policy.IsInShell(new Uri("https://api.example.com/")), false);
+        Check("允许域名的子域默认不放行", policy.IsInShell(new Uri("https://api.gbai.example.com/")), false);
         Check("相对地址不放行", policy.IsInShell(new Uri("/market", UriKind.Relative)), false);
         Check("空地址不放行", policy.IsInShell(null), false);
         Check("file 协议不放行", policy.IsInShell(new Uri("file:///C:/Windows/System32/")), false);
