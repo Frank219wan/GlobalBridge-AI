@@ -1,0 +1,344 @@
+{
+  "description": "合成数据，同一询盘按顺序执行。HTTP 状态和具体 DTO 供 D2 评审。",
+  "steps": [
+    {
+      "method": "POST",
+      "path": "/api/inquiry-analyses",
+      "body": {
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "inquiryText": "Wir benötigen smarte Temperatursensoren. Die Bestellmenge beträgt 1.000 Stück. Die Messgenauigkeit muss ±0,5 °C betragen. Bitte liefern Sie nach Hamburg, Deutschland. Die Lieferung muss bis zum 15. März 2027 erfolgen. Wir bieten 30 % Anzahlung und 70 % vor Versand an."
+      },
+      "http": 200,
+      "response": {
+        "fields": {
+          "product": {
+            "value": "smarte Temperatursensoren",
+            "status": "extracted",
+            "evidenceText": "Wir benötigen smarte Temperatursensoren."
+          },
+          "quantity": {
+            "value": 1000,
+            "status": "extracted",
+            "evidenceText": "Die Bestellmenge beträgt 1.000 Stück.",
+            "unit": "Stück"
+          },
+          "specification": {
+            "value": "±0,5 °C",
+            "status": "extracted",
+            "evidenceText": "Die Messgenauigkeit muss ±0,5 °C betragen."
+          },
+          "destination": {
+            "value": "Hamburg, Deutschland",
+            "status": "extracted",
+            "evidenceText": "Bitte liefern Sie nach Hamburg, Deutschland."
+          },
+          "deliveryDate": {
+            "value": "2027-03-15",
+            "status": "extracted",
+            "evidenceText": "Die Lieferung muss bis zum 15. März 2027 erfolgen."
+          },
+          "paymentTerms": {
+            "value": "30 % Anzahlung und 70 % vor Versand",
+            "status": "extracted",
+            "evidenceText": "Wir bieten 30 % Anzahlung und 70 % vor Versand an."
+          }
+        },
+        "risks": [],
+        "missingFields": [],
+        "followUpItems": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/inquiries",
+      "headers": {
+        "Idempotency-Key": "c-demo-inquiry-01"
+      },
+      "body": {
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "fields": {
+          "product": {
+            "value": "smarte Temperatursensoren",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "quantity": {
+            "value": 1200,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          },
+          "specification": {
+            "value": "±0,5 °C",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "destination": {
+            "value": "Hamburg, Deutschland",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "deliveryDate": {
+            "value": "2027-03-15",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "paymentTerms": {
+            "value": "30 % Anzahlung und 70 % vor Versand",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          }
+        },
+        "risks": [],
+        "followUpItems": []
+      },
+      "http": 201,
+      "response": {
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "fields": {
+          "product": {
+            "value": "smarte Temperatursensoren",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "quantity": {
+            "value": 1200,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          },
+          "specification": {
+            "value": "±0,5 °C",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "destination": {
+            "value": "Hamburg, Deutschland",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "deliveryDate": {
+            "value": "2027-03-15",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "paymentTerms": {
+            "value": "30 % Anzahlung und 70 % vor Versand",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          }
+        },
+        "risks": [],
+        "followUpItems": [],
+        "id": "00000000-0000-4000-8000-000000000033",
+        "status": "confirmed",
+        "version": 1,
+        "createdAt": "2026-11-28T02:00:00Z",
+        "updatedAt": "2026-11-28T02:00:00Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/inquiries",
+      "http": 200,
+      "response": {
+        "items": [
+          {
+            "id": "00000000-0000-4000-8000-000000000033",
+            "customerId": "00000000-0000-4000-8000-000000000022",
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "status": "confirmed",
+            "version": 1,
+            "updatedAt": "2026-11-28T02:00:00Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/inquiries/00000000-0000-4000-8000-000000000033",
+      "http": 200,
+      "response": {
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "fields": {
+          "product": {
+            "value": "smarte Temperatursensoren",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "quantity": {
+            "value": 1200,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          },
+          "specification": {
+            "value": "±0,5 °C",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "destination": {
+            "value": "Hamburg, Deutschland",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "deliveryDate": {
+            "value": "2027-03-15",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "paymentTerms": {
+            "value": "30 % Anzahlung und 70 % vor Versand",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          }
+        },
+        "risks": [],
+        "followUpItems": [],
+        "id": "00000000-0000-4000-8000-000000000033",
+        "status": "confirmed",
+        "version": 1,
+        "createdAt": "2026-11-28T02:00:00Z",
+        "updatedAt": "2026-11-28T02:00:00Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/inquiries/00000000-0000-4000-8000-000000000033",
+      "body": {
+        "version": 1,
+        "fields": {
+          "quantity": {
+            "value": 1250,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          }
+        }
+      },
+      "http": 200,
+      "response": {
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "fields": {
+          "product": {
+            "value": "smarte Temperatursensoren",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "quantity": {
+            "value": 1250,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          },
+          "specification": {
+            "value": "±0,5 °C",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "destination": {
+            "value": "Hamburg, Deutschland",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "deliveryDate": {
+            "value": "2027-03-15",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          },
+          "paymentTerms": {
+            "value": "30 % Anzahlung und 70 % vor Versand",
+            "status": "extracted",
+            "evidenceText": null,
+            "resolution": "accepted"
+          }
+        },
+        "risks": [],
+        "followUpItems": [],
+        "id": "00000000-0000-4000-8000-000000000033",
+        "status": "confirmed",
+        "version": 2,
+        "createdAt": "2026-11-28T02:00:00Z",
+        "updatedAt": "2026-11-28T02:10:00Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/inquiries/00000000-0000-4000-8000-000000000033",
+      "body": {
+        "version": 1,
+        "fields": {
+          "quantity": {
+            "value": 1250,
+            "status": "extracted",
+            "evidenceText": null,
+            "unit": "Stück",
+            "resolution": "edited"
+          }
+        }
+      },
+      "http": 409,
+      "response": {
+        "code": "VERSION_CONFLICT",
+        "message": "询盘已更新，请刷新并核对。",
+        "requestId": "demo-request-06"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/inquiries/00000000-0000-4000-8000-000000000033/reply",
+      "body": {
+        "version": 2,
+        "language": "de"
+      },
+      "http": 200,
+      "response": {
+        "version": 2,
+        "subject": "Ihre Anfrage zu Temperatursensoren",
+        "body": "Guten Tag,\n\nvielen Dank für Ihre Anfrage zu 1.250 Temperatursensoren mit einer Messgenauigkeit von ±0,5 °C. Wir haben Ihren Lieferwunsch nach Hamburg bis zum 15. März 2027 vermerkt und prüfen die gewünschten Zahlungsbedingungen.\n\nMit freundlichen Grüßen",
+        "followUpItems": []
+      }
+    },
+    {
+      "description": "C 提供给报价预填的已确认询盘部分，D 与 A 另行补齐企业、产品价格和币种。",
+      "handoff": {
+        "inquiryId": "00000000-0000-4000-8000-000000000033",
+        "version": 2,
+        "customerId": "00000000-0000-4000-8000-000000000022",
+        "productId": "00000000-0000-4000-8000-000000000011",
+        "quantity": 1250,
+        "unit": "Stück"
+      }
+    }
+  ]
+}
