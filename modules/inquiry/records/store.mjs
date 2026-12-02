@@ -1,36 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 
-export class RecordError extends Error {
-  constructor(status, code, message) { super(message); Object.assign(this, {status, code}); }
-}
-const invalid = () => { throw new RecordError(422, 'INVALID_INPUT', '请核对字段、数量单位和提交键。'); };
-const conflict = () => { throw new RecordError(409, 'CONFLICT', '记录已变更或提交键已使用，请重新打开记录核对。'); };
-const keys = ['product','quantity','specification','destination','deliveryDate','paymentTerms'];
-const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const text = x => typeof x === 'string' && x.trim().length > 0 && x.length <= 2000;
-function fieldsOf(raw, partial = false) {
-  if (!object(raw) || !Object.keys(raw).length || Object.keys(raw).some(k => !keys.includes(k))) invalid();
-  const fields = {};
-  for (const k of keys) {
-    if (partial && !Object.hasOwn(raw,k)) continue;
-    const f = raw[k];
-    if (!object(f) || !['extracted','missing','needs_review'].includes(f.status) ||
-        !['unresolved','accepted','edited'].includes(f.resolution) || f.evidenceText !== null) invalid();
-    if (f.resolution === 'unresolved') {
-      if (f.value !== null || (k === 'quantity' && f.unit !== null)) invalid();
-    } else if (k === 'quantity') {
-      if (!Number.isSafeInteger(f.value) || f.value <= 0 || !text(f.unit)) invalid();
-    } else if (!text(f.value)) invalid();
-    fields[k] = { value:f.value, status:f.status, evidenceText:null, resolution:f.resolution,
-      ...(k === 'quantity' ? {unit:f.unit} : {}) };
-  }
-  return fields;
-}
-function notes(value) {
-  if (!Array.isArray(value) || value.length > 100 || !value.every(text)) invalid();
-  return value;
-}
+import {RecordError, invalid, conflict, fieldsOf, notes, text, object} from './confirmed.mjs';
+export {RecordError} from './confirmed.mjs';
 export function openRecords(file) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA busy_timeout=5000;

@@ -1,9 +1,8 @@
 import { InquiryError, invalidOutput, requestModelJson } from './model.mjs';
 export { InquiryError, modelConfig } from './model.mjs';
-import { readFileSync } from 'node:fs';
+import schema from '../../docs/engineering/inquiry/analysis.schema.json' with { type: 'json' };
 import Ajv2020 from 'ajv/dist/2020.js';
 
-const schema = JSON.parse(readFileSync(new URL('../../docs/engineering/inquiry/analysis.schema.json', import.meta.url), 'utf8'));
 const conforms = new Ajv2020({ strictRequired: false }).compile(schema);
 export const fieldNames = schema.properties.fields.required;
 
