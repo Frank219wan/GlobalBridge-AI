@@ -10,3 +10,7 @@ export * from './integration-example.js';
 export * from './llm-contract.js';
 export * from './llm-adapter.js';
 export * from './intelligence-service.js';
+export {validateEvidence} from './entities.js';
+export {RuleCompanyVerifier, recommendationFor} from './verify.js';
+export {MockSearchProvider} from './providers.js';
+export {fixtures} from './fixtures.js';

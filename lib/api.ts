@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { createHash, randomUUID } from 'node:crypto';
 import { database } from './db.mjs';
+import { originDecision } from './origin.mjs';
 
 export const cookieName = 'gb_session';
 export const digest = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -28,8 +29,9 @@ export function handle(run: () => Promise<unknown>, status = 200) {
   });
 }
 export function sameOrigin(r: Request) {
-  const origin = r.headers.get('origin');
-  if (origin && origin !== new URL(r.url).origin) throw new Failure(403,'ORIGIN','请求来源无效');
+  const decision = originDecision(r, process.env.APP_PUBLIC_ORIGIN?.trim());
+  if (decision === 'CONFIG_ERROR') throw new Failure(500,'ORIGIN_CONFIG','公开来源配置无效');
+  if (decision !== 'ALLOWED') throw new Failure(403,'ORIGIN','请求来源无效');
 }
 export async function body(r: Request): Promise<Record<string,unknown>> {
   sameOrigin(r);
