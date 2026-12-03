@@ -185,13 +185,15 @@ model Customer {
   business String? @db.Text
   roles Json?
   matchReasons Json? @map("match_reasons")
-  verificationStatus String? @db.VarChar(32) @map("verification_status")
+  customerOrigin String @default("LEGACY_UNKNOWN") @db.VarChar(24) @map("customer_origin")
+  verificationStatus String @default("UNVERIFIED") @db.VarChar(32) @map("verification_status")
   createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
   updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3) @map("updated_at")
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   product Product? @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
   candidate CustomerCandidate? @relation(fields: [candidateId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
 
+  @@unique([id, workspaceId])
   @@unique([workspaceId, canonicalKey])
   @@unique([candidateId, workspaceId])
   @@index([workspaceId, productId])

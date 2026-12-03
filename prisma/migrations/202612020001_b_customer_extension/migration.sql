@@ -1,5 +1,37 @@
 BEGIN;
 
+-- AlterTable
+ALTER TABLE "customers" ADD COLUMN     "business" TEXT,
+ADD COLUMN     "candidate_id" UUID,
+ADD COLUMN     "canonical_key" TEXT,
+ADD COLUMN     "country_code" VARCHAR(2),
+ADD COLUMN     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "customer_origin" VARCHAR(24) NOT NULL DEFAULT 'LEGACY_UNKNOWN',
+ADD COLUMN     "legal_name" TEXT,
+ADD COLUMN     "match_reasons" JSONB,
+ADD COLUMN     "product_id" UUID,
+ADD COLUMN     "roles" JSONB,
+ADD COLUMN     "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "verification_status" VARCHAR(32) NOT NULL DEFAULT 'UNVERIFIED',
+ADD COLUMN     "website" TEXT;
+
+-- Existing A customers retain their ID and name and remain unverified. Search rows
+-- must carry an actual candidate and product; the application rechecks evidence.
+ALTER TABLE "customers" ADD CONSTRAINT "customers_origin_check"
+CHECK ("customer_origin" IN ('LEGACY_UNKNOWN', 'DEMO', 'MOCK', 'SEARCH'));
+ALTER TABLE "customers" ADD CONSTRAINT "customers_search_facts_check"
+CHECK ("customer_origin" <> 'SEARCH' OR
+  ("verification_status" = 'VERIFIED' AND "product_id" IS NOT NULL
+   AND "candidate_id" IS NOT NULL AND "canonical_key" IS NOT NULL
+   AND "legal_name" IS NOT NULL AND "website" IS NOT NULL
+   AND "country_code" IS NOT NULL));
+
+ALTER TABLE "customers" ADD CONSTRAINT "customers_verified_candidate_fields"
+CHECK ("candidate_id" IS NULL OR
+  ("product_id" IS NOT NULL AND "canonical_key" IS NOT NULL AND "legal_name" IS NOT NULL
+   AND "website" IS NOT NULL AND "country_code" IS NOT NULL
+   AND "roles" IS NOT NULL AND "match_reasons" IS NOT NULL));
+
 -- CreateTable
 CREATE TABLE "market_runs" (
     "id" UUID NOT NULL,
@@ -63,28 +95,6 @@ CREATE TABLE "source_evidence" (
     CONSTRAINT "source_evidence_pkey" PRIMARY KEY ("id")
 );
 
--- Extend existing workspace customers in place, preserving UUIDs and confirmed inquiries.
-ALTER TABLE customers
-  ADD COLUMN product_id UUID,
-  ADD COLUMN candidate_id UUID,
-  ADD COLUMN canonical_key TEXT,
-  ADD COLUMN legal_name TEXT,
-  ADD COLUMN website TEXT,
-  ADD COLUMN country_code VARCHAR(2),
-  ADD COLUMN business TEXT,
-  ADD COLUMN roles JSONB,
-  ADD COLUMN match_reasons JSONB,
-  ADD COLUMN verification_status VARCHAR(32),
-  ADD COLUMN created_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ADD COLUMN updated_at TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ADD CONSTRAINT customers_verified_candidate_fields CHECK (
-    candidate_id IS NULL OR (
-      product_id IS NOT NULL AND canonical_key IS NOT NULL AND legal_name IS NOT NULL
-      AND website IS NOT NULL AND country_code IS NOT NULL AND verification_status IS NOT NULL
-      AND roles IS NOT NULL AND match_reasons IS NOT NULL
-    )
-  );
-
 -- CreateIndex
 CREATE INDEX "market_runs_workspace_id_created_at_id_idx" ON "market_runs"("workspace_id", "created_at", "id");
 
@@ -107,10 +117,16 @@ CREATE INDEX "source_evidence_workspace_id_candidate_id_idx" ON "source_evidence
 CREATE UNIQUE INDEX "source_evidence_market_run_id_evidence_id_key" ON "source_evidence"("market_run_id", "evidence_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "products_id_workspace_id_key" ON "products"("id", "workspace_id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "customers_candidate_id_key" ON "customers"("candidate_id");
 
 -- CreateIndex
 CREATE INDEX "customers_workspace_id_product_id_idx" ON "customers"("workspace_id", "product_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "customers_id_workspace_id_key" ON "customers"("id", "workspace_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "customers_workspace_id_canonical_key_key" ON "customers"("workspace_id", "canonical_key");
@@ -118,8 +134,11 @@ CREATE UNIQUE INDEX "customers_workspace_id_canonical_key_key" ON "customers"("w
 -- CreateIndex
 CREATE UNIQUE INDEX "customers_candidate_id_workspace_id_key" ON "customers"("candidate_id", "workspace_id");
 
--- CreateIndex
-CREATE UNIQUE INDEX "products_id_workspace_id_key" ON "products"("id", "workspace_id");
+-- AddForeignKey
+ALTER TABLE "customers" ADD CONSTRAINT "customers_product_id_workspace_id_fkey" FOREIGN KEY ("product_id", "workspace_id") REFERENCES "products"("id", "workspace_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "customers" ADD CONSTRAINT "customers_candidate_id_workspace_id_fkey" FOREIGN KEY ("candidate_id", "workspace_id") REFERENCES "market_candidates"("id", "workspace_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "market_runs" ADD CONSTRAINT "market_runs_workspace_id_fkey" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -144,11 +163,5 @@ ALTER TABLE "source_evidence" ADD CONSTRAINT "source_evidence_market_run_id_work
 
 -- AddForeignKey
 ALTER TABLE "source_evidence" ADD CONSTRAINT "source_evidence_candidate_id_workspace_id_fkey" FOREIGN KEY ("candidate_id", "workspace_id") REFERENCES "market_candidates"("id", "workspace_id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "customers" ADD CONSTRAINT "customers_product_id_workspace_id_fkey" FOREIGN KEY ("product_id", "workspace_id") REFERENCES "products"("id", "workspace_id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "customers" ADD CONSTRAINT "customers_candidate_id_workspace_id_fkey" FOREIGN KEY ("candidate_id", "workspace_id") REFERENCES "market_candidates"("id", "workspace_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 COMMIT;

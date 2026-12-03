@@ -15,7 +15,7 @@ try {
     await db.customer.upsert({
       where: { id: account.workspaceId },
       update: {},
-      create: { id: account.workspaceId, workspaceId: account.workspaceId, name: '演示客户' }
+      create: { id: account.workspaceId, workspaceId: account.workspaceId, name: '演示客户', customerOrigin: 'DEMO' }
     });
   }
   console.log('Demo account is ready.');

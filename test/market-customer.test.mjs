@@ -61,3 +61,23 @@ test('customer conversion rejects altered persisted evidence',async()=>{
  const stored=await repo.getCandidate(one,run.runId,candidate.id);stored.evidence[0].observedValue='changed';
  await assert.rejects(business.saveCustomer(one,{runId:run.runId,candidateId:candidate.id}),e=>e.status===403&&e.code==='EVIDENCE_NOT_PERSISTABLE');
 });
+
+test('legacy customer detail has no invented search evidence',async()=>{
+ const legacy=marketCustomerBusiness({getCustomer:async()=>({id:randomUUID(),workspaceId:one,name:'Existing customer',customerOrigin:'LEGACY_UNKNOWN',verificationStatus:'UNVERIFIED',productId:null,candidate:null})},{});
+ const detail=await legacy.getCustomer(one,randomUUID());
+ assert.equal(detail.customerOrigin,'LEGACY_UNKNOWN');
+ assert.equal(detail.verificationStatus,'UNVERIFIED');
+ assert.deepEqual(detail.evidence,[]);
+});
+
+test('production cannot enable local Mock market search',async()=>{
+ const {marketBusiness}=await import('../lib/market-runtime.mjs');
+ const oldNode=process.env.NODE_ENV,oldMode=process.env.SEARCH_INTELLIGENCE_MODE;
+ try{
+  process.env.NODE_ENV='production';process.env.SEARCH_INTELLIGENCE_MODE='mock';
+  assert.throws(()=>marketBusiness(),e=>e instanceof MarketFailure&&e.code==='SEARCH_NOT_CONFIGURED');
+ }finally{
+  if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;
+  if(oldMode===undefined)delete process.env.SEARCH_INTELLIGENCE_MODE;else process.env.SEARCH_INTELLIGENCE_MODE=oldMode;
+ }
+});
