@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 
+const envPath = new URL('./.env', import.meta.url);
 const databaseUrl = process.env.DATABASE_URL?.trim() ||
-  parseEnv(readFileSync(new URL('./.env', import.meta.url), 'utf8')).DATABASE_URL?.trim();
+  (existsSync(envPath) ? parseEnv(readFileSync(envPath, 'utf8')).DATABASE_URL?.trim() : undefined);
 
 if (!databaseUrl) {
   throw new Error('Set DATABASE_URL in the environment or the project .env file.');

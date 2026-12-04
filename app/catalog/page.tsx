@@ -15,7 +15,7 @@ export default async function Catalog({searchParams}:{searchParams:Promise<{afte
     db.company.findUnique({where:{workspaceId}}),
     db.product.findMany({where:{workspaceId,archivedAt:null,...(after?{id:{gt:after}}:{})},orderBy:{id:'asc'},take:21})
   ]);
-  return <><div className="bar"><div><small>{current.account.workspace.name}</small><h1>企业与产品资料</h1><Link href="/inquiries">外贸询盘分析</Link></div>
+  return <><div className="bar"><div><small>{current.account.workspace.name}</small><h1>企业与产品资料</h1><Link href="/inquiries">外贸询盘分析</Link> · <Link href="/market">市场发现</Link> · <Link href="/customers">客户管理</Link></div>
     <Form url="/api/session" method="DELETE" label="退出登录"/></div>
     <div className="grid"><section><h2>企业资料</h2><Form url="/api/company" method="PUT" label="保存企业资料">
       <input type="hidden" name="version" value={company?.version??0}/>
