@@ -7,6 +7,7 @@ export * from './zhihu-live.js';
 export * from './official-discovery.js';
 export * from './security.js';
 export * from './integration-example.js';
+export {normalizedDomain,normalizedHost} from './normalize.js';
 export * from './llm-contract.js';
 export * from './llm-adapter.js';
 export * from './intelligence-service.js';

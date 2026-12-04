@@ -104,8 +104,12 @@ model MarketRun {
   permissionStatus String @db.VarChar(24) @map("permission_status")
   providerStatuses Json @map("provider_statuses")
   summary String @db.Text
+  marketIntelligence Json @default("{}") @map("market_intelligence")
+  savedAt DateTime? @db.Timestamptz(3) @map("saved_at")
+  version Int @default(1)
   searchedAt DateTime @db.Timestamptz(3) @map("searched_at")
   createdAt DateTime @default(now()) @db.Timestamptz(3) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3) @map("updated_at")
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   product Product @relation(fields: [productId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
   candidates CustomerCandidate[]
@@ -113,6 +117,7 @@ model MarketRun {
 
   @@unique([id, workspaceId])
   @@index([workspaceId, createdAt, id])
+  @@index([workspaceId, savedAt])
   @@map("market_runs")
 }
 

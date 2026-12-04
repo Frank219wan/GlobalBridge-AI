@@ -1,8 +1,8 @@
 import {body,field,workspace,Failure} from '../../../lib/api';
 import {cursorFrom,marketHandle,requiredUuid} from '../../../lib/market-api';
-import {marketBusiness} from '../../../lib/market-runtime.mjs';
+import {marketBusiness,marketHistoryBusiness} from '../../../lib/market-runtime.mjs';
 
-export const GET=(request:Request)=>marketHandle(async()=>{const workspaceId=await workspace();return marketBusiness().listRuns(workspaceId,cursorFrom(request));});
+export const GET=(request:Request)=>marketHandle(async()=>{const workspaceId=await workspace();return marketHistoryBusiness().listRuns(workspaceId,cursorFrom(request),new URL(request.url).searchParams.get('saved')==='true');});
 export const POST=(request:Request)=>marketHandle(async()=>{
   const workspaceId=await workspace(),input=await body(request);
   const productId=requiredUuid(input,'productId'),countryCode=field(input,'countryCode',true,2)!.toUpperCase();

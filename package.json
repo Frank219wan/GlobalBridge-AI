@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "workspaces": ["packages/search-intelligence"],
-  "engines": { "node": ">=24" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "dev": "npm run build -w @globalbridge/search-intelligence && prisma generate && next dev",
     "build": "npm run build -w @globalbridge/search-intelligence && prisma generate && next build",
     "start": "next start",
-    "seed:demo": "prisma generate && node --env-file=.env scripts/seed-demo.mjs",
+    "seed:demo": "prisma generate && node --env-file-if-exists=.env scripts/seed-demo.mjs",
     "typecheck": "npm run typecheck -w @globalbridge/search-intelligence && tsc --noEmit",
     "test:integration": "npm run build -w @globalbridge/search-intelligence && node --test test/*.test.mjs"
   },
