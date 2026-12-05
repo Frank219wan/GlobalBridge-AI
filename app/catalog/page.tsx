@@ -11,12 +11,18 @@ export default async function Catalog({searchParams}:{searchParams:Promise<{afte
   const {after}=await searchParams;
   if(after && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(after)) redirect('/catalog');
   const db=database();
-  const [company,rows]=await Promise.all([
+  const [company,rows,savedReportCount]=await Promise.all([
     db.company.findUnique({where:{workspaceId}}),
-    db.product.findMany({where:{workspaceId,archivedAt:null,...(after?{id:{gt:after}}:{})},orderBy:{id:'asc'},take:21})
+    db.product.findMany({where:{workspaceId,archivedAt:null,...(after?{id:{gt:after}}:{})},orderBy:{id:'asc'},take:21}),
+    db.marketRun.count({where:{workspaceId,savedAt:{not:null}}})
   ]);
   return <><div className="bar"><div><small>{current.account.workspace.name}</small><h1>企业与产品资料</h1><Link href="/inquiries">外贸询盘分析</Link> · <Link href="/market">市场发现</Link> · <Link href="/customers">客户管理</Link></div>
     <Form url="/api/session" method="DELETE" label="退出登录"/></div>
+    <section>
+      <h2>市场报告</h2>
+      <p>已保存 {savedReportCount} 份</p>
+      <Link href="/market/saved">查看已保存市场报告</Link>
+    </section>
     <div className="grid"><section><h2>企业资料</h2><Form url="/api/company" method="PUT" label="保存企业资料">
       <input type="hidden" name="version" value={company?.version??0}/>
       <label>企业名称<input name="name" required maxLength={160} defaultValue={company?.name}/></label>
