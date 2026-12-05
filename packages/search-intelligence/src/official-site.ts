@@ -1,6 +1,7 @@
 import {cleanUrl,normalizedHost} from './normalize.js';
 import type {SafePage} from './security.js';
 import type {CompanyRole,ProductContext,SearchResult,SourceUsagePolicy,TargetMarket} from './contracts.js';
+import {categoryRelation,evidencedCategory} from './verify.js';
 
 export interface OfficialSiteTarget {name:string;website:string;verifiedIdentityUrl?:string;brandAliases?:{name:string;evidenceUrl:string}[]}
 export type OfficialPageKind='IMPRESSUM'|'PRODUCT'|'ABOUT';
@@ -18,15 +19,18 @@ function countryFromImprint(text:string,market?:TargetMarket):string|undefined{
 }
 function productSentence(body:string,product?:ProductContext):string|undefined{
  const requested=[product?.name,product?.category].filter((x):x is string=>Boolean(x?.trim()));
- for(const sentence of body.split(/[.!?。]+/).map(x=>x.trim()).filter(Boolean)){
-  if(/\b(?:do not|don't|does not|no longer|not offered|not offer|without|formerly|previously|used to)\b|\b(?:nicht|keine|kein|früher)\b/i.test(sentence))continue;
-  if(/\b(?:partner|third.party|another company|supplier)\b.{0,45}\b(?:offers?|sells?|manufactures?)\b/i.test(sentence))continue;
+ const sentences=body.split(/[.!?。]+/).map(x=>x.trim()).filter(Boolean);
+ const excluded=(sentence:string)=>/\b(?:do not|don't|does not|no longer|not offered|not offer|without|formerly|previously|used to)\b|\b(?:nicht|keine|kein|früher)\b/i.test(sentence)||/\b(?:partner|third.party|another company|supplier)\b.{0,45}\b(?:offers?|sells?|manufactures?)\b/i.test(sentence);
+ for(const sentence of sentences){
+  if(excluded(sentence))continue;
   const normalized=norm(sentence);
   if(requested.some(term=>{const phrase=norm(term);return Boolean(phrase)&&(normalized.includes(phrase)||normalized.includes(phrase+'s'))}))return sentence;
+  if(product&&categoryRelation(sentence,product)==='MATCH')return sentence;
+  if(!product&&evidencedCategory(sentence))return sentence;
   if(product&&/smart.?home.*sensor|sensor.*smart.?home/i.test(product.name+' '+(product.category??''))&&/\bknx\b.{0,50}\bsensors?\b|\bsensors?\b.{0,50}\bknx\b/i.test(sentence))return sentence;
   if(!product&&/\bsensors?\b|\bsensoren\b/i.test(sentence))return sentence;
  }
- return undefined;
+ return sentences.find(sentence=>!excluded(sentence)&&Boolean(evidencedCategory(sentence)));
 }
 function observedProductSentence(body:string):string|undefined{return body.split(/[.!?。]+/).map(x=>x.trim()).find(sentence=>!/\b(?:do not|don't|does not|no longer|not offer|without|formerly|previously|used to)\b|\b(?:nicht|keine|kein|früher)\b/i.test(sentence)&&/\bsmart\s+sensors?\b|\bsensors?\s+intelligents?\b/i.test(sentence))}
 function ownRoles(body:string,name:string):CompanyRole[]{
@@ -58,7 +62,7 @@ export function officialPageResult(page:SafePage,target:OfficialSiteTarget,kind:
  if(kind==='PRODUCT'){
   const sentence=productSentence(body,product);
   const observed=sentence??observedProductSentence(body);
-  if(observed){metadata.rawProductFact=observed.slice(0,300);metadata.business=observed.slice(0,300);if(sentence)metadata.productCategory=product?.category??product?.name??(/smart.?home|building automation|gebäudeautomation|\bknx\b/i.test(sentence)?'Smart Home Sensor':'Industrial Sensor');else metadata.observedProductLabel='Smart Sensor';const protocols=['KNX','LoRaWAN','Bluetooth','Matter'].filter(x=>new RegExp(`\\b${x}\\b`,'i').test(observed));if(protocols.length)metadata.technicalProtocols=protocols}
+  if(observed){metadata.rawProductFact=observed.slice(0,300);metadata.business=observed.slice(0,300);const category=evidencedCategory(observed);if(category)metadata.productCategory=category;else metadata.observedProductLabel=/\bsmart sensors?\b/i.test(observed)?'Smart Sensor':'Unclassified Product';const protocols=['KNX','LoRaWAN','Bluetooth','Matter'].filter(x=>new RegExp(`\\b${x}\\b`,'i').test(observed));if(protocols.length)metadata.technicalProtocols=protocols}
  }
  if(kind==='ABOUT'){const roles=ownRoles(body,target.name);if(roles.length)metadata.roles=roles}
  return {id:`official:${cleanUrl(page.url)}:${kind}`,title:`${target.name} ${kind}`,url:page.url,sourceType:'OFFICIAL_SITE',providerId:'official-site',originalRank:1,retrievedAt:page.retrievedAt,provenance:'LIVE',usagePolicy:policy,metadata};

@@ -45,9 +45,9 @@ test('verified legal identity can link a brand-only product page on the same hos
  assert.equal(officialPageResult(page('https://example.de/products','Other GmbH offers KNX smart home sensors.'),linked,'PRODUCT',policy,product,market),null);
 });
 
-test('negated smart-home claim and third-party distributor do not become own facts',()=>{
+test('negated smart-home claim leaves explicit industrial evidence and third-party role separate',()=>{
  const negative=officialPageResult(page('https://example.de/products','Example GmbH sells industrial sensors only. We do not offer smart home products.'),target,'PRODUCT',policy,product,market);
- assert.equal(negative?.metadata?.productCategory,undefined);
+ assert.equal(negative?.metadata?.productCategory,'Industrial Sensor');
  const role=officialPageResult(page('https://example.de/about','Example GmbH manufactures devices. Contact our authorised distributor for purchases.'),target,'ABOUT',policy,product,market);
  assert.deepEqual(role?.metadata?.roles,['MANUFACTURER']);
 });

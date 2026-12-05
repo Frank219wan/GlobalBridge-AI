@@ -7,14 +7,21 @@ import {configuredTeamModel} from '../lib/market-model-config.mjs';
 import {createMarketRuntime} from '../lib/market-runtime.mjs';
 
 const one=randomUUID(),two=randomUUID(),productId=randomUUID();
-function memory(){
- const products=new Map([[one+'|'+productId,{id:productId,workspaceId:one,name:'Smart Home Sensor',specifications:'KNX',introduction:'Building automation',archivedAt:null}]]),runs=[],customers=[];
- return {getProduct:async(w,id)=>products.get(w+'|'+id),saveRun:async(w,record)=>{const run={...record,id:randomUUID(),workspaceId:w,candidates:[],evidence:record.sources,version:1,savedAt:null,updatedAt:new Date()};for(const x of record.candidates)run.candidates.push({...x,id:randomUUID(),workspaceId:w,marketRunId:run.id,productId:record.productId,evidence:x.evidence});runs.push(run);return run},listRuns:async(w)=>({items:runs.filter(r=>r.workspaceId===w),nextCursor:null}),getRun:async(w,id)=>runs.find(r=>r.workspaceId===w&&r.id===id),saveReport:async(w,id,version)=>{const run=runs.find(r=>r.workspaceId===w&&r.id===id);if(!run)return null;if(run.version!==version)throw new MarketFailure(409,'VERSION_CONFLICT','版本冲突');if(run.savedAt)return {...run,alreadySaved:true};run.savedAt=new Date();run.version++;run.updatedAt=new Date();return {...run,alreadySaved:false}},getCandidate:async(w,runId,id)=>{const run=runs.find(r=>r.workspaceId===w&&r.id===runId);const candidate=run?.candidates.find(c=>c.id===id);return candidate?{...candidate,marketRun:run}:null},saveCustomer:async(w,data)=>{const old=customers.find(c=>c.workspaceId===w&&c.canonicalKey===data.canonicalKey);if(old)return {...old,alreadySaved:true};const created={...data,id:randomUUID(),workspaceId:w,alreadySaved:false};customers.push(created);return created},getCustomer:async(w,id)=>{const customer=customers.find(c=>c.workspaceId===w&&c.id===id);if(!customer)return null;const candidate=runs.flatMap(r=>r.candidates).find(c=>c.id===customer.candidateId);return {...customer,candidate}},listCustomers:async(w)=>({items:customers.filter(c=>c.workspaceId===w),nextCursor:null})};
+function memory(productName='Smart Home Sensor'){
+ const products=new Map([[one+'|'+productId,{id:productId,workspaceId:one,name:productName,specifications:'KNX',introduction:'Building automation',archivedAt:null}]]),runs=[],customers=[];
+ return {getProduct:async(w,id)=>products.get(w+'|'+id),saveRun:async(w,record)=>{const run={...record,id:randomUUID(),workspaceId:w,candidates:[],evidence:record.sources,version:1,savedAt:null,updatedAt:new Date()};for(const x of record.candidates)run.candidates.push({...x,id:randomUUID(),workspaceId:w,marketRunId:run.id,productId:record.productId,evidence:x.evidence});runs.push(run);return run},listRuns:async(w,_cursor,savedOnly=false)=>({items:runs.filter(r=>r.workspaceId===w&&(!savedOnly||r.savedAt)),nextCursor:null}),getRun:async(w,id)=>runs.find(r=>r.workspaceId===w&&r.id===id),saveReport:async(w,id,version)=>{const run=runs.find(r=>r.workspaceId===w&&r.id===id);if(!run)return null;if(run.version!==version)throw new MarketFailure(409,'VERSION_CONFLICT','版本冲突');if(run.savedAt)return {...run,alreadySaved:true};run.savedAt=new Date();run.version++;run.updatedAt=new Date();return {...run,alreadySaved:false}},getCandidate:async(w,runId,id)=>{const run=runs.find(r=>r.workspaceId===w&&r.id===runId);const candidate=run?.candidates.find(c=>c.id===id);return candidate?{...candidate,marketRun:run}:null},saveCustomer:async(w,data)=>{const old=customers.find(c=>c.workspaceId===w&&c.canonicalKey===data.canonicalKey);if(old)return {...old,alreadySaved:true};const created={...data,id:randomUUID(),workspaceId:w,alreadySaved:false};customers.push(created);return created},getCustomer:async(w,id)=>{const customer=customers.find(c=>c.workspaceId===w&&c.id===id);if(!customer)return null;const candidate=runs.flatMap(r=>r.candidates).find(c=>c.id===customer.candidateId);return {...customer,candidate}},listCustomers:async(w)=>({items:customers.filter(c=>c.workspaceId===w),nextCursor:null})};
 }
-function setup(overseasFixtures=fixtures,zhihuBehavior='ok',overseasBehavior='ok'){
- const repo=memory();const core=new SearchIntelligenceService({zhihu:new MockSearchProvider('zhihu',[],zhihuBehavior),overseas:new MockSearchProvider('overseas',overseasFixtures,overseasBehavior)});
+function setup(overseasFixtures=fixtures,zhihuBehavior='ok',overseasBehavior='ok',productName='Smart Home Sensor'){
+ const repo=memory(productName);const core=new SearchIntelligenceService({zhihu:new MockSearchProvider('zhihu',[],zhihuBehavior),overseas:new MockSearchProvider('overseas',overseasFixtures,overseasBehavior)});
  return {business:marketCustomerBusiness(repo,{provenance:'MOCK',run:x=>core.run(x)}),repo};
 }
+test('workspace product with model or acceptance suffix retains evidenced recommendations',async()=>{
+ for(const name of ['Smart Home Sensor V2','Smart Home Sensor — Preview 验收','智能家居传感器']){
+  const {business}=setup(fixtures,'ok','ok',name);
+  const run=await business.createRun(one,{productId,countryCode:'DE'});
+  assert.ok(run.candidates.some(c=>c.recommendationStatus==='RECOMMENDED'),name);
+ }
+});
 test('workspace product -> Mock market run -> cited candidate -> save -> detail and history',async()=>{
  const {business}=setup();const run=await business.createRun(one,{productId,countryCode:'DE'});
  assert.equal(run.provenance,'MOCK');assert.equal(run.businessStatus,'RECOMMENDATIONS_READY');assert.ok(run.candidates.some(c=>c.recommendationStatus==='RECOMMENDED'&&c.evidence.length));
@@ -116,6 +123,15 @@ test('market report save is versioned, idempotent, and workspace scoped',async()
  const repeat=await business.saveReport(one,run.runId,2);assert.equal(repeat.alreadySaved,true);
  await assert.rejects(business.saveReport(one,run.runId,1),e=>e.status===409);
  assert.equal((await business.getRun(one,run.runId)).version,2);
+});
+test('saved-only market history is scoped and uses first savedAt',async()=>{
+ const {business}=setup();const unsaved=await business.createRun(one,{productId,countryCode:'DE'});
+ assert.equal((await business.listRuns(one,null,true)).items.length,0);
+ const first=await business.saveReport(one,unsaved.runId,1);
+ assert.equal((await business.listRuns(one,null,true)).items.length,1);
+ assert.equal((await business.listRuns(two,null,true)).items.length,0);
+ const repeated=await business.saveReport(one,unsaved.runId,first.version);
+ assert.equal(repeated.savedAt,first.savedAt);
 });
 
 test('authorized Mock LLM market sections survive repository and API DTO',async()=>{
