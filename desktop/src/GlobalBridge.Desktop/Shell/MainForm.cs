@@ -28,7 +28,7 @@ internal sealed class MainForm : Form
         _policy = new NavigationPolicy(config);
         _runtime = runtime;
 
-        Text = config.WindowTitle;
+        SetWindowState("STARTING");
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(960, 640);
         Size = new Size(1440, 900);
@@ -115,6 +115,7 @@ internal sealed class MainForm : Form
         _showingErrorPage = false;
         _lastFailedUrl = null;
         _retryButton.Enabled = false;
+        SetWindowState("LOADING");
         _statusLabel.Text = statusText;
         _webView.CoreWebView2?.Navigate(uri.AbsoluteUri);
     }
@@ -133,6 +134,7 @@ internal sealed class MainForm : Form
 
         if (_policy.IsInShell(uri))
         {
+            SetWindowState("LOADING");
             _statusLabel.Text = uri.AbsoluteUri;
             return;
         }
@@ -153,12 +155,14 @@ internal sealed class MainForm : Form
     {
         if (_showingErrorPage)
         {
+            SetWindowState(e.IsSuccess ? "ERROR" : "INIT ERROR");
             return;
         }
 
         if (e.IsSuccess)
         {
             _retryButton.Enabled = false;
+            SetWindowState(null);
             _statusLabel.Text = _webView.Source?.AbsoluteUri ?? _statusLabel.Text;
             return;
         }
@@ -250,7 +254,19 @@ internal sealed class MainForm : Form
 
         _retryButton.Enabled = true;
         _statusLabel.Text = title;
-        _webView.CoreWebView2?.NavigateToString(BuildErrorPage(title, detail));
+        if (_webView.CoreWebView2 is null)
+        {
+            SetWindowState("INIT ERROR");
+            return;
+        }
+
+        SetWindowState("ERROR LOADING");
+        _webView.CoreWebView2.NavigateToString(BuildErrorPage(title, detail));
+    }
+
+    private void SetWindowState(string? state)
+    {
+        Text = state is null ? _config.WindowTitle : $"{_config.WindowTitle} [{state}]";
     }
 
     private static string BuildErrorPage(string title, string detail) => $$"""
