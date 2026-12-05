@@ -1,0 +1,49 @@
+// 报价领域数据模型（SQLite 单实例，PostgreSQL 只需改 provider 与 BigInt 映射）
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Quote {
+  id             String   @id
+  workspaceId    String
+  inquiryId      String
+  inquiryVersion Int
+  no             String
+  title          String
+  status         String // draft | confirmed
+  version        Int      @default(1)
+
+  quantity       Int?
+  unit           String
+  unitPriceCents BigInt? // 整数分
+  currency       String
+  tradeTerm      String
+  tradeTermNote  String
+  totalCents     BigInt?
+  missingJson    String // 缺项 key 数组
+
+  snapshotJson   String // 企业/客户/产品冻结快照
+  submitKey      String
+  contentHash    String
+  originId       String?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([workspaceId, submitKey])
+  @@index([workspaceId, updatedAt])
+  @@index([workspaceId, inquiryId])
+}
+
+model ProductPrice {
+  id        String   @id
+  model     String
+  amount    String // 当前产品单价（十进制字符串）
+  currency  String
+  updatedAt DateTime @updatedAt
+}

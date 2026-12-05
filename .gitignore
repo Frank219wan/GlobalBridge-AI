@@ -14,3 +14,11 @@ dist/
 results/
 **/results/
 *.log
+
+# Local demo database
+prisma/*.db
+prisma/*.db-journal
+
+# Build cache (generated)
+*.tsbuildinfo
+next-env.d.ts
