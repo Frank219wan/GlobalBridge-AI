@@ -46,9 +46,9 @@ test('industrial sensor evidence alone does not verify smart home fit',()=>{
  const policy=localAcceptancePolicy('official-site'),target={name:'Example GmbH',website:'https://example.de/'};
  const page={url:'https://example.de/sensors',status:200,contentType:'text/html',body:'<main><h1>Example GmbH</h1><p>Industrial pressure sensors for factory automation.</p></main>',retrievedAt:'2026-11-27T00:00:00Z'};
  const item=officialPageResult(page,target,'PRODUCT',policy);
- assert.equal(item?.metadata?.productCategory,'Industrial Sensor');
+ assert.equal(item?.metadata?.productCategory,'Industrial Pressure Sensor');
  const navOnly=officialPageResult({...page,body:'<nav>Smart Home KNX Sensor</nav><main><h1>Example GmbH</h1><p>Industrial pressure sensors.</p></main>'},target,'PRODUCT',policy);
- assert.equal(navOnly?.metadata?.productCategory,'Industrial Sensor');
+ assert.equal(navOnly?.metadata?.productCategory,'Industrial Pressure Sensor');
 });
 test('separate official pages can support product fit and channel role together',async()=>{
  const policy=localAcceptancePolicy('official-site'),target={name:'Example GmbH',website:'https://example.de/'};
@@ -56,7 +56,7 @@ test('separate official pages can support product fit and channel role together'
  const sources=pages.map(([url,kind,body])=>officialPageResult({url,status:200,contentType:'text/html',body,retrievedAt:'2026-11-27T00:00:00Z'},target,kind,policy)!);
  const capabilities=new MockSearchProvider('x',[]).capabilities;const empty:SearchProvider={id:'overseas',supportsLive:true,capabilities,search:async()=>({providerId:'overseas',status:'empty',results:[],unsupportedFilters:[],retrievedAt:'2026-11-27T00:00:00Z',provenance:'LIVE'})};
  const r=await new SearchIntelligenceService({zhihu:{...empty,id:'zhihu'},overseas:empty}).run({product:{name:'Smart Home Sensor',category:'Smart Home Sensor',targetRoles:['DISTRIBUTOR']},targetMarket:{countryCode:'DE',languages:['en']},provenance:'LIVE',independentSources:sources,requestBudget:0});
- assert.equal(r.candidates[0]?.verification?.status,'VERIFIED');assert.deepEqual(r.candidates[0]?.productCategories.value?.sort(),['Industrial Sensor','Smart Home Sensor']);assert.equal(r.candidates[0]?.purchaseIntent.value,'UNKNOWN');
+ assert.equal(r.candidates[0]?.verification?.status,'PARTIALLY_VERIFIED');assert.equal(r.candidates[0]?.verification?.dimensions.product,'MISSING');assert.deepEqual(r.candidates[0]?.productCategories.value?.sort(),['Industrial Sensor','Smart Home Sensor']);assert.equal(r.candidates[0]?.purchaseIntent.value,'UNKNOWN');
 });
 test('future LLM contract rejects unsourced reasons and invented evidence IDs',()=>{
  const input={product:{name:'Smart Home Sensor',targetRoles:['DISTRIBUTOR' as const]},market:{countryCode:'DE',languages:['de']},companies:[{candidateId:'c1',name:'Example GmbH',roles:['DISTRIBUTOR' as const],evidence:[{evidenceId:'e1',supportedField:'role',observedValue:'DISTRIBUTOR',sourceUrl:'https://example.de/',sourceType:'OFFICIAL_SITE' as const}]}],tasks:['PRODUCT_MATCH' as const]};
