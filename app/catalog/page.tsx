@@ -37,7 +37,18 @@ export default async function Catalog({searchParams}:{searchParams:Promise<{afte
     </Form>:<p>保存企业资料后，即可添加产品。</p>}</section></div>
     <section><h2>已保存的产品</h2>{rows.length?<ul>{rows.slice(0,20).map(p=><li key={p.id}><strong>{p.name}</strong>
       <span>{[p.modelNumber,p.specifications,p.introduction].filter(Boolean).join(' · ')}</span>
-      <span>{p.unitPrice==null?'单价待补充':p.currency+' '+p.unitPrice.toFixed(2)} / {p.unit}</span></li>)}</ul>:<p>本页暂无产品。</p>}
+      <span>{p.unitPrice==null?'单价待补充':p.currency+' '+p.unitPrice.toFixed(2)} / {p.unit}</span>
+      <details><summary>编辑 / 归档</summary>
+        <Form url={'/api/products/'+p.id} method="PATCH" label="保存修改">
+          <input type="hidden" name="version" value={p.version}/>
+          <label>产品名称<input name="name" required maxLength={160} defaultValue={p.name}/></label>
+          <div className="pair"><label>型号<input name="modelNumber" defaultValue={p.modelNumber??''}/></label><label>单位<input name="unit" required maxLength={40} defaultValue={p.unit}/></label></div>
+          <label>规格<input name="specifications" defaultValue={p.specifications??''}/></label>
+          <label>产品简介<textarea name="introduction" defaultValue={p.introduction??''}/></label>
+          <div className="pair"><label>单价（选填）<input name="unitPrice" inputMode="decimal" defaultValue={p.unitPrice==null?'':p.unitPrice.toFixed(2)}/></label><label>币种<input name="currency" maxLength={3} defaultValue={p.currency??''}/></label></div>
+        </Form>
+        <Form url={'/api/products/'+p.id} method="DELETE" label="归档产品"/>
+      </details></li>)}</ul>:<p>本页暂无产品。</p>}
       {after&&<Link href="/catalog">返回首页</Link>} {rows.length>20&&<Link href={'/catalog?after='+rows[19].id}>下一页</Link>}
     </section></>;
 }

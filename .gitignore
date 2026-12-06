@@ -16,3 +16,7 @@ results/
 *.log
 next-env.d.ts
 *.tsbuildinfo
+
+# 本地安全扫描与原始资料（勿提交）
+.security/
+*.pdf

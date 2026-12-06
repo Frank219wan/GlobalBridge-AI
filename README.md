@@ -26,7 +26,7 @@
 | A 平台与资料 | [开发说明](DEVELOPMENT.md) | Next.js 登录、工作区、企业资料、产品目录及询盘入口；需要 Node.js 24 和 PostgreSQL 配置。 |
 | B 市场与客户 | [搜索情报包](packages/search-intelligence/README.md)、[接口合同](docs/engineering/B-MARKET-CUSTOMER-CONTRACT.md) | 市场与客户 API、页面和本地持久化已接入；本候选分支补齐 Runtime 模式、历史读取、报告保存及市场智能结果。真实客户发现仍未验收。 |
 | C 询盘与商务沟通 | [模块说明](modules/inquiry/README.md) | 登录后从 `/inquiries` 查看记录，或从客户详情新建询盘。六项字段可核实、修订并保存到 PostgreSQL，支持刷新回查、英德草稿编辑复制和报价预填。登录后可从页头进入「问问助手」，围绕选定资料连续提问。[模型配置说明](DEVELOPMENT.md#平台问答助手) |
-| D 报价与历史 | [D7 交接说明](modules/inquiry/D7-报价联调.md) | 已有基于确认版本的报价预填接口和 E2E 桩测试；根应用尚无报价页面/API、报价历史快照或跨端回查。 |
+| D 报价与历史 | [D7 交接说明](modules/inquiry/D7-报价联调.md) | 报价页面/API 已并入根应用（`/quotes`、`/api/quotes*`）：单行报价、整数分金额计算、草稿/确认、幂等提交、版本冲突、复制快照与历史回查。当前报价为**演示样本**（1,000 × 2.35 EUR = 2,350.00），接真实询盘数据与多工作区为后续联调。 |
 | E 桌面与双端验收 | [桌面说明](desktop/README.md) | WinForms/WebView2 壳、导航自检和 Playwright 回归；真实双端验收仍需部署 HTTPS 应用。 |
 
 ## 推荐架构
@@ -43,7 +43,7 @@ A 平台与资料；B 市场与客户；C 询盘与商务沟通；D 报价与历
 
 - 两次历史真实全网搜索（中文、英文）调用成功；德文、客户核验、额度、授权、稳定性、部署环境尚未验收。
 - 官方 Skill / CLI 是可选开发验证工具，每个环境独立检查安装、兼容性、认证及额度。
-- A/B/C 已在本地 PostgreSQL 联调。C 复用平台会话，按工作区隔离客户、产品和询盘。B 的新增报告保存迁移仅在隔离数据库验证，尚未应用到共享环境。真实百炼、共享环境部署、D 报价页和正式桌面端全流程仍待验收。联调步骤见 [开发说明](DEVELOPMENT.md)，既有实测范围见 [B/C 联合复测记录](B_DATABASE_E2E_REPORT.md)。
+- A/B/C 已在本地 PostgreSQL 联调。C 复用平台会话，按工作区隔离客户、产品和询盘。B 的新增报告保存迁移仅在隔离数据库验证，尚未应用到共享环境。D 报价页（演示样本）、真实百炼/真实搜索、共享环境部署与正式桌面端全流程仍待部署验收。联调步骤见 [开发说明](DEVELOPMENT.md)，既有实测范围见 [B/C 联合复测记录](B_DATABASE_E2E_REPORT.md)。
 - Vercel Preview 的 Mock 市场联调需 A 先确认数据库隔离，再按 [环境变量合同](VERCEL_ENVIRONMENT_CONTRACT.md) 显式开启；所有结果保持 `MOCK` 来源。生产默认禁用市场搜索，真实客户发现仍为 PARTIAL。
 - 旧 PRD PDF 曾推荐 FastAPI + Tauri；现保留产品需求原文，但实施优先参照最新五人版。邮件历史等冲突以团队冻结合同为准。
 

@@ -31,7 +31,7 @@ export default async function Detail({
   return (
     <section>
       <Link href="/inquiries">返回询盘列表</Link>
-      <h1>询盘详情</h1>
+      <div className="bar"><h1>询盘详情</h1><Link href="/quotes">发起报价 →</Link></div>
       <InquiryForm key={r.id} customers={[]} products={[]} saved={saved} />
     </section>
   );

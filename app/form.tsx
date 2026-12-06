@@ -13,7 +13,7 @@ export default function Form({url,method,label,children}:{url:string,method:stri
       const response=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:method==='DELETE'?undefined:JSON.stringify(values)});
       if(response.status===401 && url!=='/api/session'){location.assign('/login');return;}
       if(!response.ok) throw new Error((await response.json()).message || '保存失败');
-      location.assign(method==='DELETE'?'/login':'/catalog');
+      location.assign(method==='DELETE' && url==='/api/session'?'/login':'/catalog');
     } catch(err){setError(err instanceof Error?err.message:'请求失败');setBusy(false);}
   }
   return <form onSubmit={submit}>{children}{error&&<p role="alert">{error}</p>}<button disabled={busy}>{busy?'处理中…':label}</button></form>;
