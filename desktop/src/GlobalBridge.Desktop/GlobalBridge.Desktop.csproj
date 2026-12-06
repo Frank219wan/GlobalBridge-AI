@@ -20,7 +20,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Evergreen WebView2：只引用 SDK，运行时由系统 Evergreen Runtime 提供 -->
+    <!-- Evergreen WebView2：只引用 SDK，运行时由系统 Evergreen Runtime 提供。
+         meta 包经 buildTransitive 引入 WPF dll，触发 MSB3277 WindowsBase 版本冲突警告；
+         NuGet 无独立 WinForms 子包，Reference Remove 因注入时机较晚不生效，故保留为非阻断警告。 -->
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3967.48" />
   </ItemGroup>
 

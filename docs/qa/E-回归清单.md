@@ -11,7 +11,7 @@
 | `web/quote.spec.ts` | 1000×2.35=2350.00、负数拦截、超精度拦截、数量上限、缺项草稿、确认回查 | D 报价页 + testid | **6/6 通过**（桩环境） |
 | `web/recovery.spec.ts` | 503 保留输入、断网恢复、未登录跳转、重复提交幂等 | A 会话 + D 报价页 | **4/4 通过**（桩环境） |
 | `scripts/probe.mjs` | 协议、健康检查结构、敏感信息泄露、响应头 | A 部署地址 | 7 项分支已验 |
-| `scripts/webview2-smoke.mjs` | 壳进程存活、主窗口出现、标题正确、非错误页 | 桌面产物 | 尚未运行 |
+| `scripts/webview2-smoke.mjs` | 壳进程存活；默认要求成功页，`--expect-error` 单独验证错误页 | 桌面产物；成功页模式另需可访问的 HTTPS 地址 | 严格检查已实现，尚未运行 |
 | `desktop/tests/NavPolicyCheck` | 白名单放行/拦截 16 条（含后缀伪装、子域、http、file、mailto） | 无 | **16/16 通过** |
 
 ## 二、手工验收（不自动化，理由明确）
@@ -54,12 +54,17 @@
 | C# 编译与导航自检 | **通过**：.NET 10 SDK，导航自检 16/16 |
 | Windows x64 桌面发布 | **通过**：framework-dependent publish |
 | ZIP / SHA-256 构建脚本 | **通过**：Windows PowerShell 5.1 完整执行，ZIP 可解压且校验值匹配 |
-| WebView2 窗口冒烟 | 未执行 |
+| WebView2 页面冒烟 | 错误页分支 **4/4 通过**（产物 `desktop/artifacts/smoke-logs/webview2-smoke-expect-error-*.log`）；成功页分支需 A 提供 HTTPS 地址 |
+| 桌面错误页交互检查 | **通过**：占位地址显示错误页，窗口标题 `GlobalBridge AI [ERROR]`，进程启动/存活/窗口出现/错误页按预期显示 4 项全过；非真实部署验收 |
 
 本机发布验证不等于目标机器验收：分发包要求 Windows x64、.NET 10 Desktop Runtime 与 WebView2 Evergreen
-Runtime。尚未验证清洁机器安装、真实 HTTPS 部署或 Web↔桌面端完整保存/重开流程；不得把桩环境和本机
-编译结果作为双端验收证据。构建仍输出 WebView2 WPF 引用相关的 `MSB3277` `WindowsBase` 版本冲突
-警告，但自检与发布均成功。
+Runtime。无部署地址时可用 `--expect-error` 检查错误页呈现，但尚未验证清洁机器安装、真实 HTTPS 部署
+或 Web↔桌面端完整保存/重开流程；不得把桩环境和本机
+编译结果作为双端验收证据。`MSB3277` `WindowsBase` 版本冲突警告：源自 `Microsoft.Web.WebView2` meta 包经
+`buildTransitive` 引入 WPF dll（壳只用 WinForms）；已尝试两种消除方式均不可行——NuGet 无独立 WinForms 子包
+（`Microsoft.Web.WebView2.WinForms` 不存在），`<Reference Remove>` 因 targets 注入时机较晚不生效。结论：保留为
+非阻断警告，自检与发布均成功，不影响运行。此前仅检查窗口标题的旧冒烟输出不代表页面加载成功；新版本通过区分
+启动中、加载中、错误页与成功页标题，只有成功完成页面导航才通过。
 ### 执行命令
 
 ```bash

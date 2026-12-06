@@ -33,8 +33,8 @@ internal static class Program
 
         ShellConfig withSub = config with { AllowSubdomains = true };
         NavigationPolicy subPolicy = new(withSub);
-        Check("开关打开后业务主机子域放行", subPolicy.IsInShell(new Uri("https://api.gbai.example.com/")), true);
-        Check("开关打开后非白名单主机仍拦截", subPolicy.IsInShell(new Uri("https://api.example.com/")), false);
+        Check("开关打开后允许域名的子域放行", subPolicy.IsInShell(new Uri("https://api.gbai.example.com/")), true);
+        Check("开关打开后无关域名仍拦截", subPolicy.IsInShell(new Uri("https://api.example.com/")), false);
         Check("开关打开后仍拦外部域", subPolicy.IsInShell(new Uri("https://example.com.evil.test/")), false);
 
         Check("外链转交拒绝非法协议", NavigationPolicy.TryOpenExternally(new Uri("file:///C:/"), out _), false);

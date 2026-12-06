@@ -22,7 +22,7 @@ tests/e2e/                        Playwright 回归（独立 package.json）
   web/quote.spec.ts               报价规则与回查
   web/recovery.spec.ts            异常与恢复
   scripts/probe.mjs               部署探针（无浏览器依赖）
-  scripts/webview2-smoke.mjs      壳冒烟（进程 + 窗口）
+  scripts/webview2-smoke.mjs      壳冒烟（进程 + 成功完成业务页导航）
 docs/qa/                          双端证据模板、演示脚本、对接契约
 ```
 
@@ -68,8 +68,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File desktop\scripts\build-deskto
 # desktop/artifacts/GlobalBridgeAI-win-x64.zip
 # desktop/artifacts/GlobalBridgeAI-win-x64.zip.sha256
 # 解压后运行 GlobalBridgeAI.exe；目标机器需 .NET 10 Desktop Runtime (x64) 和 WebView2 Evergreen Runtime
-# 冒烟：起进程、查窗口标题、确认不崩
-node tests/e2e/scripts/webview2-smoke.mjs --url=https://<测试地址>
+# 成功页冒烟：必须使用可访问的业务 HTTPS 地址；错误页会判失败
+$hostName = '替换成实际部署主机名'
+node tests\e2e\scripts\webview2-smoke.mjs desktop\artifacts\publish\GlobalBridgeAI.exe `
+  "--url=https://$hostName/login" "--allowed-hosts=$hostName" --wait=30
+
+# 无部署地址时，只验证 WebView2 能启动并显示错误页（不是业务联通验收）
+node tests\e2e\scripts\webview2-smoke.mjs desktop\artifacts\publish\GlobalBridgeAI.exe --expect-error --wait=30
 ```
 
 回归：
@@ -100,14 +105,17 @@ npx playwright test             # 再跑业务回归
 | 导航白名单自检 | **16/16 通过** |
 | C# 壳编译与发布 | **通过**：Windows x64 framework-dependent publish |
 | ZIP 分发包与 SHA-256 | **通过**：完整构建脚本在 Windows PowerShell 5.1 执行并验证产物 |
-| 桌面窗口冒烟 | 未执行；不能据此宣称 WebView2 启动已验收 |
+| 桌面页面冒烟 | 错误页分支 **4/4 通过**（产物 `desktop/artifacts/smoke-logs/`）；成功页分支需 HTTPS 地址 |
 | 真实部署联通 | 未开始：等 A 的 HTTPS 地址 |
 | 全链路回归 | 未开始：等 A/D 接口就绪 |
 
 本机 .NET 10 SDK 已用于导航自检与 C# 发布验证。发布为 framework-dependent，目标 Windows x64
-机器必须另行安装 .NET 10 Desktop Runtime 与 WebView2 Evergreen Runtime。真实 HTTPS、清洁机器安装、
-Web↔桌面端保存/重开及证据表仍未验收。构建过程中仍有 WebView2 WPF 引用触发的 `MSB3277`
-`WindowsBase` 版本冲突警告；本次发布成功，但警告尚未消除。
+机器必须另行安装 .NET 10 Desktop Runtime 与 WebView2 Evergreen Runtime。默认冒烟只在 WebView2 完成
+业务页导航后通过；`--expect-error` 仅用于无部署地址时单独验证错误页。启动中会超时，错误页不能
+误报为成功页。真实 HTTPS、清洁机器安装、
+Web↔桌面端保存/重开及证据表仍未验收。`MSB3277` `WindowsBase` 版本冲突警告源自 WebView2 meta 包经
+`buildTransitive` 引入 WPF dll（壳只用 WinForms）；已尝试独立 WinForms 子包（NuGet 不存在）与
+`<Reference Remove>`（注入时机较晚不生效）两种消除方式均不可行，保留为非阻断警告，发布成功，不影响运行。
 
 回归脚本已在本地桩环境实跑通过（详见 `docs/qa/E-回归清单.md`）。桩只用于验证脚本自身，
 不产生验收证据；真实验收指向 A 的部署。
