@@ -1,0 +1,32 @@
+# 依赖与构建产物（镜像内重新生成）
+node_modules
+.next
+out
+dist
+
+# 版本控制与本地编辑器
+.git
+.gitignore
+.vscode
+.idea
+
+# 与 Web 运行无关的目录
+desktop
+docs
+prompts
+tests
+*.pdf
+results
+**/results
+.box-agent
+.box-agent-scratch
+.codeartsdoer
+.security
+
+# 环境与密钥（运行时通过 compose 注入，绝不进镜像）
+.env
+.env.*
+!.env.example
+deploy/certs/*.pem
+deploy/certs/*.key
+*.log
