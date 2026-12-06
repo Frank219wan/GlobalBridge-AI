@@ -20,3 +20,8 @@ next-env.d.ts
 # 本地安全扫描与原始资料（勿提交）
 .security/
 *.pdf
+
+# 桌面构建与发布产物
+desktop/artifacts/
+desktop/**/bin/
+desktop/**/obj/

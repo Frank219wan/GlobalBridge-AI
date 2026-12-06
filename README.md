@@ -23,7 +23,7 @@
 
 | 模块 | 入口 | 状态 |
 | --- | --- | --- |
-| A 平台与资料 | [开发说明](DEVELOPMENT.md) | Next.js 登录、工作区、企业资料、产品目录及询盘入口；需要 Node.js 24 和 PostgreSQL 配置。 |
+| A 平台与资料 | [开发说明](DEVELOPMENT.md) | Next.js 登录、工作区、业务仪表盘、企业资料、产品目录、报价与询盘入口；需要 Node.js 24 和 PostgreSQL 配置。 |
 | B 市场与客户 | [搜索情报包](packages/search-intelligence/README.md)、[接口合同](docs/engineering/B-MARKET-CUSTOMER-CONTRACT.md) | 市场与客户 API、页面和本地持久化已接入；本候选分支补齐 Runtime 模式、历史读取、报告保存及市场智能结果。真实客户发现仍未验收。 |
 | C 询盘与商务沟通 | [模块说明](modules/inquiry/README.md) | 登录后从 `/inquiries` 查看记录，或从客户详情新建询盘。六项字段可核实、修订并保存到 PostgreSQL，支持刷新回查、英德草稿编辑复制和报价预填。登录后可从页头进入「问问助手」，围绕选定资料连续提问。[模型配置说明](DEVELOPMENT.md#平台问答助手) |
 | D 报价与历史 | [D7 交接说明](modules/inquiry/D7-报价联调.md) | 报价页面/API 已并入根应用（`/quotes`、`/api/quotes*`）：单行报价、整数分金额计算、草稿/确认、幂等提交、版本冲突、复制快照与历史回查。当前报价为**演示样本**（1,000 × 2.35 EUR = 2,350.00），接真实询盘数据与多工作区为后续联调。 |
