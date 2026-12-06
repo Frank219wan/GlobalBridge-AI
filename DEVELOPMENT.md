@@ -39,3 +39,17 @@ B/C 共用同一张客户表。已执行 A/C 迁移的环境按顺序追加 `202
 登录后从页头「问问助手」进入 `/assistant`。可用中文、英语或德语提问，或者选取本工作区的产品或已确认询盘再追问。问答接口为 `POST /api/assistant`，与 C 询盘共享工作区每日 20 次模型调用额度。部署时在服务端配置 `DASHSCOPE_API_KEY`、`INQUIRY_MODEL_ID` 和 `INQUIRY_MODEL_BASE_URL`（HTTPS，路径止于 `/compatible-mode/v1`），然后重启或重新部署。未配置时页面会提示联系管理员。
 
 助手每次发送当前问题、最近三轮对话以及用户选取的业务资料，回答仅显示在当前页面。用户可以检查草稿后自行处理，助手没有发送邮件或修改业务记录的权限。
+
+## 仪表盘与报价
+
+登录后默认进入 `/dashboard`（业务概览与最近客户/询盘/报价，接口 `GET /api/dashboard`）。页头「报价」进入 `/quotes`（需登录）：单行报价、整数分定点金额、草稿/确认、幂等提交、版本冲突、复制快照与历史回查；当前为演示样本（1,000 × 2.35 EUR = 2,350.00），也可从询盘详情「发起报价 →」进入。产品在 `/catalog` 支持编辑与归档（`PATCH/DELETE /api/products/{id}`）。
+
+## 环境变量与演示数据
+
+完整变量见 `.env.example`，关键项：
+
+- 数据库：`DATABASE_URL`（`docker compose` 下由 `POSTGRES_*` 在 entrypoint 组装）。
+- 会话与同源：生产经反向代理时建议设 `APP_PUBLIC_ORIGIN` 并让 nginx 透传 `Host`，否则写操作可能因同源校验被拒。
+- 询盘分析 / 问答助手模型：`DASHSCOPE_API_KEY`、`INQUIRY_MODEL_ID`、`INQUIRY_MODEL_BASE_URL`（不填回退规则引擎/模板）。
+- 市场真实搜索（可选）：`SEARCH_INTELLIGENCE_MODE=live` 及 `ZHIHU_ACCESS_SECRET` / `EXA_API_KEY` / `TAVILY_API_KEY` / `MARKET_SOURCE_POLICIES_JSON`。
+- 演示数据：`DEMO_SEED_DATA=1` 时 `npm run seed:demo` 额外种入企业、产品（2.35 EUR）、客户与询盘，便于端到端演示。
