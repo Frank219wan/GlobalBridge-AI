@@ -2,8 +2,12 @@
   "name": "globalbridge-ai",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/search-intelligence"],
-  "engines": { "node": "24.x" },
+  "workspaces": [
+    "packages/search-intelligence"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "npm run build -w @globalbridge/search-intelligence && prisma generate && next dev",
     "build": "npm run build -w @globalbridge/search-intelligence && prisma generate && next build",
@@ -18,14 +22,15 @@
     "ajv": "^8.20.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0",
-    "prisma": "7.10.1"
+    "prisma": "7.10.1",
+    "typescript": "^5.9.0"
   },
   "overrides": {
     "effect": "3.22.1"

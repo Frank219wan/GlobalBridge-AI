@@ -241,3 +241,44 @@ model Inquiry {
   @@index([workspaceId,updatedAt,id])
   @@map("inquiries")
 }
+
+// 报价模块（D）：单行报价。workspaceId 为演示工作区标识（非 Workspace 外键，独立表）。
+model Quote {
+  id             String   @id
+  workspaceId    String   @map("workspace_id")
+  inquiryId      String   @map("inquiry_id")
+  inquiryVersion Int      @map("inquiry_version")
+  no             String
+  title          String
+  status         String // draft | confirmed
+  version        Int      @default(1)
+  quantity       Int?
+  unit           String
+  unitPriceCents BigInt?  @map("unit_price_cents")
+  currency       String
+  tradeTerm      String   @map("trade_term")
+  tradeTermNote  String   @map("trade_term_note")
+  totalCents     BigInt?  @map("total_cents")
+  missingJson    String   @map("missing_json")
+  snapshotJson   String   @map("snapshot_json")
+  submitKey      String   @map("submit_key")
+  contentHash    String   @map("content_hash")
+  originId       String?  @map("origin_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([workspaceId, submitKey])
+  @@index([workspaceId, updatedAt])
+  @@index([workspaceId, inquiryId])
+  @@map("quotes")
+}
+
+model ProductPrice {
+  id        String   @id
+  model     String
+  amount    String // 当前产品单价（十进制字符串）
+  currency  String
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("product_prices")
+}
