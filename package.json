@@ -14,7 +14,8 @@
     "start": "next start",
     "seed:demo": "prisma generate && node --env-file-if-exists=.env scripts/seed-demo.mjs",
     "typecheck": "npm run typecheck -w @globalbridge/search-intelligence && tsc --noEmit",
-    "test:integration": "npm run build -w @globalbridge/search-intelligence && node --test test/*.test.mjs"
+    "test:integration": "npm run build -w @globalbridge/search-intelligence && node --test test/*.test.mjs",
+    "check:config": "node scripts/check-config.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
