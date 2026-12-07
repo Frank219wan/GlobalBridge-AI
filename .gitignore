@@ -25,3 +25,18 @@ next-env.d.ts
 desktop/artifacts/
 desktop/**/bin/
 desktop/**/obj/
+
+# ===== 团队内部协作过程报告（不上公开仓库）=====
+/B_*.md
+/BC_*.md
+/VERCEL_*.md
+/PREVIEW_*.md
+packages/search-intelligence/docs/
+
+# ===== AI / 工具辅助产物（不上公开仓库）=====
+.codeartsdoer/
+prompts/
+AGENTS.md
+CLAUDE.md
+.spec/
+experiences/

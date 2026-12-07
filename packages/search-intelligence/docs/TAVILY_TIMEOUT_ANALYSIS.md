@@ -1,7 +1,0 @@
-# Tavily timeout analysis — 2026-11-26
-
-Phase 2 had two Tavily timeouts: the standalone smoke call ended at 8,001 ms, and the service E2E Tavily call ended at 8,002 ms. Both had no HTTP status or provider `response_time`, so DNS resolution, connect/TLS time and Tavily's internal processing time cannot be separated from those records. The smoke script called providers sequentially; the E2E ran the Zhihu branch in parallel with a sequential overseas branch. The E2E had five planned requests against a five-request budget, so Exa→Tavily fallback was unavailable. The existing Mock test demonstrates fallback when spare budget exists, but no live fallback claim is made.
-
-The six matched-query Tavily benchmark calls subsequently returned HTTP 200; P50 was 2,503 ms and P95 6,655 ms, with reported credits 6. This supports variable end-to-end latency, but it does not identify DNS, network, provider queueing or server processing as the root cause. Keep the team's suggested 8-second single-search and 25-second market deadlines. No infinite retries or unconditional provider fan-out were added. The E2E recorded Zhihu `ok`, Exa `ok`, Tavily `timeout`, and preserved the other source states.
-
-Next diagnostic run, only after confirming quota/budget: instrument DNS, TCP/TLS and first-byte timing in a dedicated transport; record Tavily request ID and `response_time` on success; compare concurrency and query complexity. Do not raise production deadlines from this small sample.
